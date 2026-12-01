@@ -178,6 +178,18 @@
     removeCredential() { return this.request("DELETE", "/api/v1/settings/gateway"); },
     testGateway() { return this.request("POST", "/api/v1/settings/gateway/test", {}, { timeout: 40000 }); },
     dossier(caseId) { return this.request("POST", "/api/v1/cases/" + encodeURIComponent(caseId) + "/dossier", {}); },
+    async downloadDossierPdf(caseId) {
+      const url = this.baseUrl + "/api/v1/cases/" + encodeURIComponent(caseId) + "/dossier/pdf";
+      const resp = await fetch(url, { headers: { "X-UIIICRDE-Token": this.token } });
+      if (!resp.ok) throw new ApiError(resp.status, "PDF_FAILED", "Could not download dossier PDF");
+      const blob = await resp.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl; a.download = caseId + "-dossier.pdf";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      return true;
+    },
     audit(limit) { return this.request("GET", "/api/v1/audit", undefined, { query: "limit=" + (limit || 100) }); }
   };
 

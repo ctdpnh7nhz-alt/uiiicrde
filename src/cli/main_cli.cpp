@@ -65,12 +65,12 @@ int self_check_governance() {
       ++failures;
     }
   }
-  if (counts.at(ModuleStatus::Functional) != 74) {
-    std::cerr << "FAIL: FUNCTIONAL count " << counts.at(ModuleStatus::Functional) << " != 74\n";
+  if (counts.at(ModuleStatus::Functional) != 75) {
+    std::cerr << "FAIL: FUNCTIONAL count " << counts.at(ModuleStatus::Functional) << " != 75\n";
     ++failures;
   }
-  if (counts.at(ModuleStatus::Partial) != 23) {
-    std::cerr << "FAIL: PARTIAL count " << counts.at(ModuleStatus::Partial) << " != 23\n";
+  if (counts.at(ModuleStatus::Partial) != 22) {
+    std::cerr << "FAIL: PARTIAL count " << counts.at(ModuleStatus::Partial) << " != 22\n";
     ++failures;
   }
   if (counts.at(ModuleStatus::LockedHttp423) != 8) {

@@ -43,6 +43,7 @@ class ApiRouter {
   HttpResponseData store_secret(const Json& body);
   HttpResponseData list_secrets() const;
   HttpResponseData dossier(const std::string& case_id, const Json& body);
+  HttpResponseData dossier_pdf(const std::string& case_id);
   HttpResponseData findings(const std::string& case_id) const;
   HttpResponseData audit(const HttpRequest& request) const;
   std::vector<EvidenceRef> evidence_refs(const std::string& case_id) const;

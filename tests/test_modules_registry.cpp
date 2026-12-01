@@ -43,8 +43,8 @@ TEST(ModulesRegistry, StatusCountsMatchTheSpecification) {
   const ModuleRegistry registry = ModuleRegistry::create_default();
   const auto counts = registry.status_counts();
   ASSERT_EQ(counts.size(), 3u);
-  EXPECT_EQ(counts.at(ModuleStatus::Functional), 74u);
-  EXPECT_EQ(counts.at(ModuleStatus::Partial), 23u);
+  EXPECT_EQ(counts.at(ModuleStatus::Functional), 75u);
+  EXPECT_EQ(counts.at(ModuleStatus::Partial), 22u);
   EXPECT_EQ(counts.at(ModuleStatus::LockedHttp423), 8u);
   EXPECT_EQ(counts.at(ModuleStatus::Functional) + counts.at(ModuleStatus::Partial) +
                 counts.at(ModuleStatus::LockedHttp423),

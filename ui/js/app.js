@@ -9,7 +9,8 @@
   const formatBytes = global.UIIICRDE.formatBytes;
   const messageHtml = global.UIIICRDE.messageHtml;
 
-  const VIEWS = ["workspace", "modules", "evidence", "map", "report", "settings"];
+  const VIEWS = ["workspace", "modules", "evidence", "map", "terminal", "report", "settings"];
+  const VIEW_LABELS = { workspace: "Investigate", modules: "Modules", evidence: "Evidence", map: "GeoOSINT", terminal: "Terminal", report: "Dossier", settings: "Settings" };
   const VIEW_TITLES = {
     workspace: "Workspace",
     evidence: "Evidence",
@@ -108,6 +109,36 @@
       }
     },
 
+    async downloadPdf(caseId) {
+      const id = caseId || Store.state.activeCaseId; if (!id) return;
+      try { await Bridge.downloadDossierPdf(id); this.toast("Dossier PDF downloaded", "ok"); } catch (err) { this.toast(friendly(err), "error"); }
+    },
+    async sealAndDownloadPdf() {
+      const id = Store.state.activeCaseId; if (!id) { this.toast("Open a case first", "warn"); return; }
+      try {
+        await Bridge.dossier(id);
+        Store.pushMessage(id, { id: nextMessageId(), role: "assistant", text: "Investigation dossier sealed with VerumSeal cryptographic verification and ready for court-style export.", pdfReady: true, pdfName: id + "-dossier.pdf", at: new Date().toISOString() });
+        this.renderCurrentView(); this.toast("VerumSeal PDF dossier ready", "ok");
+      } catch (err) { this.toast(friendly(err), "error"); }
+    },
+    async runTerminalCommand(cmd) {
+      Store.state.termLog = Store.state.termLog || []; Store.state.termLog.push({ kind: "cmd", text: "$ " + cmd }); this.renderCurrentView();
+      const id = Store.state.activeCaseId;
+      if (!id) { Store.state.termLog.push({ kind: "err", text: "error: open a case first so the sandbox can mount case evidence" }); this.renderCurrentView(); return; }
+      try {
+        if (cmd.toLowerCase().startsWith("ai:")) {
+          const res = await Bridge.agent({ case_id: id, prompt: cmd.slice(3).trim(), allow_external: Store.state.allowExternal });
+          Store.state.termLog.push({ kind: "out", text: (res && (res.reply || res.summary)) || JSON.stringify(res) });
+        } else {
+          const res = await Bridge.sandbox(id, cmd.split(/\s+/).filter(Boolean), 15000);
+          if (res && res.stdout) Store.state.termLog.push({ kind: "out", text: res.stdout });
+          if (res && res.stderr) Store.state.termLog.push({ kind: "err", text: res.stderr });
+          if (!res || (!res.stdout && !res.stderr)) Store.state.termLog.push({ kind: "out", text: "exit " + (res ? res.exit_code : 0) });
+        }
+      } catch (err) { Store.state.termLog.push({ kind: "err", text: friendly(err) }); }
+      this.renderCurrentView();
+    },
+
     setThinkingPhase(phase, label) {
       if (this.topbarPill) this.topbarPill.setPhase(phase, label);
     },
@@ -146,15 +177,12 @@
       if (bootPill && global.UIIICRDE.ThinkingPill) {
         global.UIIICRDE.ThinkingPill.mount(bootPill, { width: 170, height: 46, phase: "reasoning", label: "Booting" });
       }
-      const topPill = document.getElementById("topbar-thinking-pill");
-      if (topPill && global.UIIICRDE.ThinkingPill) {
-        this.topbarPill = global.UIIICRDE.ThinkingPill.mount(topPill, { width: 146, height: 38, phase: "reasoning" });
-      }
+
       document.getElementById("rail-nav")?.addEventListener("click", (event) => {
         const button = event.target.closest("[data-view]");
         if (button) this.setView(button.dataset.view);
       });
-      document.querySelectorAll(".rail-btn").forEach((button) => {
+      document.querySelectorAll(".nav-row, .rail-btn").forEach((button) => {
         button.addEventListener("click", () => this.setView(button.dataset.view));
       });
       document.getElementById("case-chip")?.addEventListener("click", (event) => {
@@ -200,7 +228,7 @@
 
       document.addEventListener("keydown", (event) => {
         const modifier = event.ctrlKey || event.metaKey;
-        if (modifier && event.key >= "1" && event.key <= "6") {
+        if (modifier && event.key >= "1" && event.key <= "7") {
           event.preventDefault();
           this.setView(VIEWS[Number(event.key) - 1]);
           return;
@@ -221,11 +249,13 @@
     setView(view) {
       if (!VIEWS.includes(view)) return;
       this.view = view;
-      document.querySelectorAll(".rail-btn").forEach((button) => {
+      document.querySelectorAll(".nav-row, .rail-btn").forEach((button) => {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
       });
       this.closeCaseMenu();
+      const crumb = document.getElementById("topbar-crumb");
+      if (crumb) crumb.textContent = VIEW_LABELS[view] || view;
       this.renderCurrentView();
       const host = document.getElementById("view-host");
       if (host) host.scrollTop = 0;

@@ -112,109 +112,28 @@
   }
 
   function messageHtml(message) {
-    if (message.role === "user") {
-      const attachments = (message.attachments || []).map((file) =>
-        '<span class="attachment"><span>' + esc(file.name) + "</span><em>" +
-        esc(file.size ? formatBytes(file.size) : "") + "</em></span>").join("");
-      return '<div class="message message-user"><div class="user-bubble">' + esc(message.text) +
-        (attachments ? '<div class="user-attachments">' + attachments + "</div>" : "") +
-        "</div></div>";
-    }
-
-    const pending = message.pending;
-    const error = message.error
-      ? '<div class="notice notice-danger" style="margin-top:12px">' + esc(message.error) +
-        '<button class="btn btn-sm" data-action="open-settings" style="margin-left:auto">Settings</button></div>'
-      : "";
-    const body = pending
-      ? '<div class="typing" aria-label="Working"><span></span><span></span><span></span></div>'
-      : (message.text || "").split(/\n{2,}/).filter(Boolean)
-          .map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("");
-
-    const meta = message.meta || {};
-    const footBits = [];
-    if (!pending && message.text) footBits.push("Narrative kept as hypothesis");
-    if (meta.evidence !== undefined) footBits.push(meta.evidence + " evidence reviewed");
-    if (meta.steps) footBits.push(meta.steps + " steps");
-    if (meta.ms) footBits.push((meta.ms / 1000).toFixed(1) + " s");
-    if (meta.warnings && meta.warnings.length) footBits.push(meta.warnings.length + " notice" + (meta.warnings.length === 1 ? "" : "s"));
-
-    return '<div class="message message-assistant"><div class="answer-mark">U</div><div class="answer">' +
-      '<div class="answer-head"><strong>Investigator</strong><time>' + esc(timeOf(message.at)) + "</time></div>" +
-      '<div class="answer-body">' + body + "</div>" +
-      findingsHtml(message.findings || []) +
-      traceHtml(message.steps || []) +
-      error +
-      (footBits.length ? '<div class="answer-foot"><span>' + esc(footBits.join(" · ")) + "</span></div>" : "") +
-      "</div></div>";
+    if (message.role === "user") return '<div class="msg"><div class="msg-user">' + esc(message.text || "") + "</div></div>";
+    const thinking = message.pending
+      ? '<div class="msg-thinking-slot"><div class="inline-thinking-pill" data-phase="' + esc(message.phase || "reasoning") + '" data-label="' + esc(message.phaseLabel || "Reasoning") + '"></div></div>' : "";
+    const trace = (message.steps && message.steps.length) ? traceHtml(message.steps) : "";
+    const findings = (message.findings && message.findings.length) ? findingsHtml(message.findings) : "";
+    const body = message.text ? '<div class="msg-body">' + esc(message.text) + "</div>" : "";
+    const pdfCard = message.pdfReady
+      ? '<div class="pdf-card"><div class="pdf-card-left"><div class="pdf-card-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>' +
+        '<div class="pdf-card-info"><strong>' + esc(message.pdfName || "Investigation Dossier.pdf") + '</strong><span>VerumSeal · SHA-256 verified · ready to export</span></div></div>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-download-pdf="' + esc(Store.state.activeCaseId) + '">Download PDF</button></div>' : "";
+    const err = message.error ? '<div class="notice notice-warn">' + esc(message.error) + "</div>" : "";
+    return '<div class="msg"><div class="msg-assistant">' + thinking + trace + body + findings + pdfCard + err + "</div></div>";
   }
 
   function introHtml() {
     const record = Store.activeCase;
     const evidence = Store.state.evidence.length;
-    const findings = Store.state.findings.length;
-    const mods = Store.state.modules || [];
-    const totalMods = mods.length || 105;
-    const funcMods = (Store.state.moduleCounts && Store.state.moduleCounts.functional) || 74;
-    const lockedMods = (Store.state.moduleCounts && Store.state.moduleCounts.locked) || 8;
-    const eyebrow = record
-      ? esc(record.classification || "UNCLASSIFIED") + " · " + esc(record.id) + " · " +
-        (Store.state.chainValid ? "CUSTODY CHAIN VALID" : "LEDGER READY")
-      : "OBSIDIAN LABS · UIIICRDE v4.4.0";
-    const title = record ? esc(record.title) : "Forensic Intelligence Command";
-    const sub = record
-      ? esc(record.summary || "Drop evidence, trigger any of the 105 native C++20 modules, or issue an investigative query. Every finding is provenance-tagged locally.")
-      : "Open a case to seal evidence with dual SHA-256 + BLAKE3 hashing and run deterministic local intelligence modules.";
-    const phases = [
-      ["reasoning", "Reasoning"],
-      ["searching", "Searching"],
-      ["researching", "Researching"],
-      ["correlating", "Correlating"],
-      ["solving", "Solving"],
-      ["resolving", "Resolving"],
-      ["thinking", "Thinking"],
-      ["done", "Standby"]
-    ];
-    return '<div class="cmd-home">' +
-      '<div class="cmd-hero">' +
-        '<div class="cmd-hero-left">' +
-          '<div>' +
-            '<span class="cmd-eyebrow"><span class="dot"></span>' + eyebrow + '</span>' +
-            '<h1 style="margin-top:8px">' + title + '</h1>' +
-            '<p style="margin-top:8px">' + sub + '</p>' +
-          '</div>' +
-          '<div class="cmd-phase-bar">' +
-            '<div id="cmd-thinking-pill"></div>' +
-            '<div class="phase-chip-group">' +
-              phases.map(([key, label]) =>
-                '<button type="button" class="phase-chip" data-phase="' + key + '"' +
-                (key === "reasoning" ? ' data-active="true"' : "") + '>' + label + '</button>'
-              ).join("") +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cmd-hero-right">' +
-          '<canvas id="cmd-ascii-canvas" aria-hidden="true"></canvas>' +
-          '<div class="cmd-ascii-caption"><strong>ASCII TELEMETRY</strong><span>C++20 · ' + totalMods + ' MODULES</span></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="bento-stats">' +
-        '<div class="stat-card"><div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>' +
-          '<div class="stat-body"><span>Native Modules</span><strong>' + totalMods + ' · ' + funcMods + ' Live</strong></div></div>' +
-        '<div class="stat-card"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>' +
-          '<div class="stat-body"><span>Evidence Sealed</span><strong>' + evidence + ' Objects</strong></div></div>' +
-        '<div class="stat-card"><div class="stat-ico warn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg></div>' +
-          '<div class="stat-body"><span>Verified Findings</span><strong>' + findings + ' Records</strong></div></div>' +
-        '<div class="stat-card"><div class="stat-ico lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
-          '<div class="stat-body"><span>Governance Lock</span><strong>' + lockedMods + ' · HTTP 423</strong></div></div>' +
-      '</div>' +
-      '<div class="quick-ops">' +
-        '<button type="button" class="op-btn" data-run-mod="81"><div class="op-btn-top"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg><code>MOD-81</code></div><strong>CASE/UCO Export</strong><span>Serialize active case to JSON-LD ontology</span></button>' +
-        '<button type="button" class="op-btn" data-run-mod="83"><div class="op-btn-top"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><code>MOD-83</code></div><strong>NIST CFTT Self-Check</strong><span>Validate crypto & decoder test vectors</span></button>' +
-        '<button type="button" class="op-btn" data-view="modules"><div class="op-btn-top"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><code>105 MODS</code></div><strong>Module Command Center</strong><span>Search, filter, and run all 105 C++20 modules</span></button>' +
-        '<button type="button" class="op-btn" data-view="map"><div class="op-btn-top"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg><code>GEOOSINT</code></div><strong>3D Geospatial Plotter</strong><span>Cross-reference coordinates across 10 archives</span></button>' +
-      '</div>' +
-    '</div>';
+    const title = record ? esc(record.title) : "New investigation";
+    const meta = record ? evidence + (evidence === 1 ? " object" : " objects") + " · " + (Store.state.chainValid ? "custody valid" : "custody ready") : "Local-first forensic workstation";
+    const chips = [["Verify evidence hashes", "prompt"], ["Scan public cameras near 48.85837, 2.29448", "prompt"], ["Run NIST CFTT self-check", "mod83"], ["Seal dossier PDF", "pdf"]];
+    return '<div class="chat-empty-state"><img class="chat-empty-mark" src="/assets/uiiicrde-logo.png" alt="UIIICRDE" /><h1>' + title + '</h1><div class="chat-empty-meta">' + meta + '</div>' +
+      '<div class="chat-quick-row">' + chips.map(([label, kind]) => '<button type="button" class="chat-quick-chip" data-quick="' + kind + '" data-prompt="' + esc(label) + '">' + esc(label) + '</button>').join("") + '</div></div>';
   }
 
   function localProviders(latitude, longitude) {
@@ -249,104 +168,38 @@
       render() {
         const record = Store.activeCase;
         const thread = Store.loadThread(Store.state.activeCaseId);
-        const configured = Store.state.gateway && Store.state.gateway.configured;
-        const note = Store.state.allowExternal
-          ? (configured ? "Live retrieval is on · public sources are cited" : "Retrieval is on but no gateway credential is configured")
-          : "Local analysis · nothing leaves this machine";
-        return '<section class="chat' + (thread.length ? "" : " chat-empty") + '">' +
-          '<div class="chat-scroll" id="chat-scroll"><div class="chat-inner">' +
-            (thread.length ? "" : introHtml()) +
-            '<div class="messages" id="messages">' + thread.map(messageHtml).join("") + "</div>" +
-          "</div></div>" +
-          '<div class="composer-wrap">' +
-            '<form class="composer" id="composer">' +
-              '<div class="attachments" id="attachments" hidden></div>' +
-              '<textarea id="composer-input" class="composer-input" rows="1" aria-label="Message" ' +
-                'placeholder="' + (record ? "Ask about this case, paste text, or drop a PDF…" : "Describe the case, or drop the first file…") + '"></textarea>' +
-              '<div class="composer-row">' +
-                '<button type="button" class="attach-btn" id="attach" title="Attach evidence" aria-label="Attach evidence">' +
-                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
-                '<span class="composer-hint" id="composer-hint">' +
-                  (record ? Store.state.evidence.length + " evidence · files hashed on ingest" : "A case opens with your first message") +
-                "</span>" +
-                '<button type="submit" class="send-btn" id="send" aria-label="Send">' +
-                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>' +
-              "</div>" +
-            "</form>" +
-            '<p class="composer-note">' + esc(note) + ' · <button type="button" data-view="settings">Settings</button></p>' +
-          "</div></section>";
+        return '<section class="chat' + (thread.length ? "" : " chat-empty") + '"><div class="chat-scroll" id="chat-scroll"><div class="chat-inner">' +
+          (thread.length ? "" : introHtml()) + '<div class="messages" id="messages">' + thread.map(messageHtml).join("") + '</div></div></div>' +
+          '<div class="composer-wrap"><form class="composer" id="composer"><div class="attachments" id="attachments" hidden></div>' +
+          '<textarea id="composer-input" class="composer-input" rows="1" aria-label="Message" placeholder="' + (record ? "Ask about this case, run a module, or drop evidence..." : "Describe the case or drop the first file...") + '"></textarea>' +
+          '<div class="composer-row"><div class="composer-tools">' +
+            '<button type="button" class="c-tool-btn" id="attach" title="Attach evidence"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Attach</span></button>' +
+            '<button type="button" class="c-tool-btn" id="toggle-chat-reasoning" data-on="' + Boolean(Store.state.prefs.reasoning) + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg><span>Reasoning</span></button>' +
+            '<button type="button" class="c-tool-btn" id="toggle-chat-web" data-on="' + Boolean(Store.state.allowExternal) + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg><span>Web</span></button>' +
+            '<button type="button" class="c-tool-btn" id="chat-seal-pdf" title="Seal and download investigation PDF"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Seal PDF</span></button>' +
+          '</div><button type="submit" class="send-btn" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form></div></section>';
       },
-
       bind(host) {
-        const App = global.UIIICRDE.App;
-        const form = host.querySelector("#composer");
-        const input = host.querySelector("#composer-input");
+        const App = global.UIIICRDE.App, form = host.querySelector("#composer"), input = host.querySelector("#composer-input");
         if (form && input) {
-          form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            App.sendComposer();
-          });
+          form.addEventListener("submit", (e) => { e.preventDefault(); App.sendComposer(); });
           input.addEventListener("input", () => App.resizeComposer());
-          input.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              App.sendComposer();
-            }
-          });
+          input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); App.sendComposer(); } });
         }
         host.querySelector("#attach")?.addEventListener("click", () => App.pickFiles());
-        host.querySelectorAll(".suggestion").forEach((button) => {
-          button.addEventListener("click", () => App.sendPrompt(button.dataset.prompt || ""));
-        });
-        host.querySelectorAll("[data-view]").forEach((button) => {
-          button.addEventListener("click", () => App.setView(button.dataset.view));
-        });
-        const scroll = host.querySelector("#chat-scroll");
-        ["dragenter", "dragover"].forEach((type) => scroll.addEventListener(type, (event) => {
-          event.preventDefault();
-          scroll.dataset.dragging = "true";
+        host.querySelector("#toggle-chat-reasoning")?.addEventListener("click", (e) => { const n = !Store.state.prefs.reasoning; Store.setPref("reasoning", n); e.currentTarget.dataset.on = String(n); });
+        host.querySelector("#toggle-chat-web")?.addEventListener("click", (e) => { const n = !Store.state.allowExternal; App.setExternal(n); e.currentTarget.dataset.on = String(n); });
+        host.querySelector("#chat-seal-pdf")?.addEventListener("click", () => App.sealAndDownloadPdf());
+        host.querySelectorAll(".chat-quick-chip").forEach((btn) => btn.addEventListener("click", () => {
+          if (btn.dataset.quick === "pdf") App.sealAndDownloadPdf();
+          else if (btn.dataset.quick === "mod83") App.runQuickModule(83);
+          else App.sendPrompt(btn.dataset.prompt || "");
         }));
-        ["dragleave", "drop"].forEach((type) => scroll.addEventListener(type, (event) => {
-          event.preventDefault();
-          scroll.dataset.dragging = "false";
-        }));
-        scroll.addEventListener("drop", (event) => {
-          if (event.dataTransfer && event.dataTransfer.files.length) {
-            App.queueFiles(Array.from(event.dataTransfer.files));
-          }
+        host.querySelectorAll("[data-download-pdf]").forEach((btn) => btn.addEventListener("click", () => App.downloadPdf(btn.dataset.downloadPdf)));
+        host.querySelectorAll(".inline-thinking-pill").forEach((el) => {
+          if (global.UIIICRDE.ThinkingPill) global.UIIICRDE.ThinkingPill.mount(el, { width: 172, height: 46, phase: el.dataset.phase || "reasoning", label: el.dataset.label || "Reasoning" });
         });
-        host.querySelectorAll("[data-more]").forEach((button) => {
-          button.addEventListener("click", () => {
-            host.querySelectorAll(".finding[data-extra][hidden]").forEach((node) => { node.hidden = false; });
-            button.remove();
-          });
-        });
-        host.querySelectorAll('[data-action="open-settings"]').forEach((button) => {
-          button.addEventListener("click", () => App.setView("settings"));
-        });
-        const pillEl = host.querySelector("#cmd-thinking-pill");
-        if (pillEl && global.UIIICRDE.ThinkingPill) {
-          const pill = global.UIIICRDE.ThinkingPill.mount(pillEl, { width: 174, height: 48, phase: "reasoning" });
-          host.querySelectorAll(".phase-chip").forEach((chip) => {
-            chip.addEventListener("click", () => {
-              host.querySelectorAll(".phase-chip").forEach((c) => c.removeAttribute("data-active"));
-              chip.dataset.active = "true";
-              const ph = chip.dataset.phase || "reasoning";
-              if (pill) pill.setPhase(ph);
-              if (App.setThinkingPhase) App.setThinkingPhase(ph);
-            });
-          });
-        }
-        const asciiEl = host.querySelector("#cmd-ascii-canvas");
-        if (asciiEl && global.UIIICRDE.AsciiEngine) {
-          global.UIIICRDE.AsciiEngine.mount(asciiEl, { cols: 46, rows: 16, fontSize: 9, speed: 1.05 });
-        }
-        host.querySelectorAll("[data-run-mod]").forEach((btn) => {
-          btn.addEventListener("click", () => App.runQuickModule(Number(btn.dataset.runMod)));
-        });
-        App.renderAttachments();
-        App.resizeComposer();
-        App.scrollChat(false);
+        App.renderAttachments(); App.resizeComposer(); App.scrollChat(false);
       }
     },
 
@@ -376,8 +229,8 @@
         }).join("");
         return panelHead("Module Command Center",
             "All " + (mods.length || 105) + " native C++20 intelligence modules — deterministic local execution with HTTP 423 governance enforcement.",
-            '<span class="pill pill-ok">' + (counts.functional || 74) + ' Functional</span>' +
-            '<span class="pill pill-warn">' + (counts.partial || 23) + ' Partial</span>' +
+            '<span class="pill pill-ok">' + (counts.functional || 75) + ' Functional</span>' +
+            '<span class="pill pill-warn">' + (counts.partial || 22) + ' Partial</span>' +
             '<span class="pill pill-lock">' + (counts.locked || 8) + ' Locked · 423</span>') +
           '<div class="mod-toolbar">' +
             '<div class="mod-search">' +
@@ -562,7 +415,14 @@
             (providerCards ? '<div class="provider-grid">' + providerCards + "</div>"
               : '<div class="empty"><div class="empty-mark">◎</div><p>Enter a coordinate or extract one from the case to build the provider set.</p></div>') +
           "</div>" +
-          '<div class="settings-section"><div class="section-title">Dated satellite comparison</div>' +
+          '<div class="settings-section"><div class="section-title">Public open-feed cameras</div><div class="provider-grid">' +
+      '<a class="provider" href="https://www.windy.com/-Webcams/webcams?' + esc(activeCoord.replace(/\s+/g,"")) + ',12" target="_blank" rel="noopener noreferrer"><strong>Windy Webcams Map</strong><span>global public feeds</span></a>' +
+      '<a class="provider" href="https://openwebcamdb.com/map" target="_blank" rel="noopener noreferrer"><strong>OpenWebcamDB</strong><span>open directory</span></a>' +
+      '<a class="provider" href="https://www.skylinewebcams.com/en/webcam.html" target="_blank" rel="noopener noreferrer"><strong>SkylineWebcams</strong><span>city & harbor</span></a>' +
+      '<a class="provider" href="https://www.earthcam.com/mapsearch/" target="_blank" rel="noopener noreferrer"><strong>EarthCam</strong><span>public landmarks</span></a>' +
+      '<a class="provider" href="https://www.fhwa.dot.gov/trafficinfo/" target="_blank" rel="noopener noreferrer"><strong>US 511 / DOT Cams</strong><span>official road feeds</span></a>' +
+      '<a class="provider" href="https://infocar.dgt.es/etraffic/" target="_blank" rel="noopener noreferrer"><strong>Spain DGT Cams</strong><span>official highway feeds</span></a>' +
+      '</div></div><div class="settings-section"><div class="section-title">Dated satellite comparison</div>' +
             '<div class="frame-grid">' + frameCards + "</div>" +
             '<p class="tiny muted" style="margin-top:12px">Frames are public, dated satellite products — not live surveillance. Cloud cover and revisit gaps can differ between dates without ground change.</p>' +
           "</div></section>";
@@ -592,6 +452,29 @@
             if (globe && Number.isFinite(la) && Number.isFinite(lo)) globe.focus(la, lo);
             App.runGeo(c);
           });
+        });
+      }
+    },
+
+    terminal: {
+      render() {
+        const lines = Store.state.termLog || [
+          { kind: "sys", text: "UIIICRDE v4.5.0 isolated sandbox terminal · Venice AI tool-calling ready" },
+          { kind: "sys", text: "Commands run in a disposable container with zero host-disk access. Prefix with 'ai:' to run via Venice AI." }
+        ];
+        const out = lines.map((l) => '<div class="' + (l.kind === "cmd" ? "term-line-cmd" : (l.kind === "err" ? "term-line-err" : "")) + '">' + esc(l.text) + '</div>').join("");
+        return panelHead("Terminal", "Isolated sandbox shell connected to Venice AI tool-calling. Host filesystem is never mounted.", '<button class="btn btn-sm" id="term-clear">Clear</button>') +
+          '<div class="term-shell"><div class="term-bar"><span>sandbox://ephemeral-work</span><span>' + (Store.state.gateway && Store.state.gateway.configured ? "Venice AI connected" : "Local sandbox mode") + '</span></div>' +
+          '<div class="term-out" id="term-out">' + out + '</div><form class="term-form" id="term-form"><span class="term-prompt">$</span>' +
+          '<input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. exiftool /work/evidence.jpg  or  ai: inspect case evidence and run module 83" />' +
+          '<button class="btn btn-primary btn-sm" type="submit">Run</button></form></div></section>';
+      },
+      bind(host) {
+        const App = global.UIIICRDE.App;
+        host.querySelector("#term-clear")?.addEventListener("click", () => { Store.state.termLog = []; App.renderCurrentView(); });
+        host.querySelector("#term-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault(); const input = host.querySelector("#term-input"); const cmd = (input && input.value || "").trim();
+          if (!cmd) return; input.value = ""; await App.runTerminalCommand(cmd);
         });
       }
     },

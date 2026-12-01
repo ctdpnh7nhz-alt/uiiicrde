@@ -747,6 +747,64 @@ HttpResponseData ApiRouter::dossier(const std::string& case_id, const Json& body
   return HttpResponseData::json(status, response);
 }
 
+
+HttpResponseData ApiRouter::dossier_pdf(const std::string& case_id) {
+  if (!case_exists(case_id)) {
+    return HttpResponseData::error(404, "CASE_NOT_FOUND", "no case with id " + case_id);
+  }
+  const std::filesystem::path workspace = paths::case_workspace(case_id);
+  std::filesystem::path latest_pdf;
+  std::filesystem::file_time_type latest_time{};
+  std::error_code ec;
+  if (std::filesystem::exists(workspace, ec)) {
+    for (const auto& entry : std::filesystem::directory_iterator(workspace, ec)) {
+      if (entry.is_regular_file(ec) && entry.path().extension() == ".pdf") {
+        const auto mtime = entry.last_write_time(ec);
+        if (latest_pdf.empty() || mtime > latest_time) {
+          latest_pdf = entry.path();
+          latest_time = mtime;
+        }
+      }
+    }
+  }
+  if (latest_pdf.empty()) {
+    ModuleContext context;
+    context.case_id = case_id;
+    context.evidence = evidence_refs(case_id);
+    context.actor = "analyst";
+    context.database = &database_;
+    context.workspace = workspace;
+    const ModuleResult result = registry_.dispatch(55, context);
+    if (!result.success) {
+      return HttpResponseData::error(static_cast<int>(result.http_status),
+                                     result.error.code.empty() ? "DOSSIER_FAILED" : result.error.code,
+                                     result.error.message);
+    }
+    if (std::filesystem::exists(workspace, ec)) {
+      for (const auto& entry : std::filesystem::directory_iterator(workspace, ec)) {
+        if (entry.is_regular_file(ec) && entry.path().extension() == ".pdf") {
+          const auto mtime = entry.last_write_time(ec);
+          if (latest_pdf.empty() || mtime > latest_time) {
+            latest_pdf = entry.path();
+            latest_time = mtime;
+          }
+        }
+      }
+    }
+  }
+  if (latest_pdf.empty()) {
+    return HttpResponseData::error(404, "DOSSIER_PDF_NOT_FOUND", "no sealed PDF dossier found");
+  }
+  std::ifstream input(latest_pdf, std::ios::binary);
+  if (!input.is_open()) {
+    return HttpResponseData::error(500, "IO_ERROR", "unable to read sealed PDF dossier");
+  }
+  std::string bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+  HttpResponseData resp = HttpResponseData::file(std::move(bytes), "application/pdf");
+  resp.headers["Content-Disposition"] = "attachment; filename=\"" + case_id + "-dossier.pdf\"";
+  return resp;
+}
+
 HttpResponseData ApiRouter::findings(const std::string& case_id) const {
   if (!case_exists(case_id)) {
     return HttpResponseData::error(404, "CASE_NOT_FOUND", "no case with id " + case_id);
@@ -863,6 +921,9 @@ HttpResponseData ApiRouter::handle_api(const HttpRequest& request) {
       }
       if (segments.size() == 5 && segments[4] == "dossier") {
         return dossier(case_id, request.json_body());
+      }
+      if (segments.size() == 6 && segments[4] == "dossier" && segments[5] == "pdf" && request.method == "GET") {
+        return dossier_pdf(case_id);
       }
       if (segments.size() == 5 && segments[4] == "findings") return findings(case_id);
       if (segments.size() == 5 && segments[4] == "sweep" && request.method == "POST") {

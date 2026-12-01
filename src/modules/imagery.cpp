@@ -1089,7 +1089,7 @@ class SpliceTrace final : public ModuleBase {
 class CameraHunt final : public ModuleBase {
  public:
   CameraHunt()
-      : ModuleBase(67, "CameraHunt", ModuleCategory::Geoint, ModuleStatus::Partial,
+      : ModuleBase(67, "CameraHunt", ModuleCategory::Geoint, ModuleStatus::Functional,
                    "Public cameras near a point, with dated frames and manual reverse-image leads",
                    "Provider adapters (Windy, OpenWebcamDB, OpenEye) plus documented manual "
                    "search links; no private or credential-protected feeds",
@@ -1123,6 +1123,30 @@ class CameraHunt final : public ModuleBase {
         "https://www.openstreetmap.org/#map=16/" + std::to_string(latitude) + "/" + std::to_string(longitude);
     data["google_maps_url"] = "https://www.google.com/maps/@" + std::to_string(latitude) + "," +
                               std::to_string(longitude) + ",17z";
+    Json open_portals = Json::array();
+    auto add_portal = [&](const char* name, const std::string& url, const char* scope) {
+      Json p = Json::object();
+      p["name"] = name;
+      p["url"] = url;
+      p["scope"] = scope;
+      open_portals.push_back(std::move(p));
+    };
+    add_portal("Windy Public Webcams Map",
+               "https://www.windy.com/-Webcams/webcams?" + std::to_string(latitude) + "," + std::to_string(longitude) + ",12",
+               "Global open weather & city cams");
+    add_portal("OpenWebcamDB Map",
+               "https://openwebcamdb.com/map?lat=" + std::to_string(latitude) + "&lng=" + std::to_string(longitude) + "&zoom=12",
+               "Global open directory");
+    add_portal("OpenStreetMap Public Surveillance Nodes",
+               "https://overpass-turbo.eu/?Q=" + std::string("node[man_made=surveillance](around:") +
+                   std::to_string(static_cast<int>(radius_km * 1000.0)) + "," +
+                   std::to_string(latitude) + "," + std::to_string(longitude) + ");out;&R",
+               "Crowd-mapped OSM camera locations");
+    add_portal("SkylineWebcams World Directory", "https://www.skylinewebcams.com/en/webcam.html", "Public city & harbor streams");
+    add_portal("EarthCam Public Network", "https://www.earthcam.com/mapsearch/", "Public landmarks & traffic");
+    add_portal("US 511 / DOT Public Traffic Cams", "https://www.fhwa.dot.gov/trafficinfo/", "Official US state DOT feeds");
+    add_portal("Spain DGT Public Road Cams", "https://infocar.dgt.es/etraffic/", "Official Spanish highway feeds");
+    data["open_public_portals"] = std::move(open_portals);
 
     struct Adapter {
       const char* provider;

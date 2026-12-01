@@ -1,19 +1,13 @@
 <div align="center">
 
-<table>
-  <tr>
-    <td align="center" width="260">
-      <img src="assets/uiiicrde-logo.png" alt="UIIICRDE Logo" width="146" /><br/>
-      <strong>UIIICRDE</strong><br/>
-      <sub>Global Humanity Cooperation</sub>
-    </td>
-    <td align="center" width="260">
-      <img src="assets/obsidian-labs-logo.png" alt="Obsidian Labs Logo" width="194" /><br/>
-      <strong>Obsidian Labs</strong><br/>
-      <sub>Research · Development · Humanity</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/uiiicrde-logo.png" alt="UIIICRDE Logo" width="135" />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/obsidian-labs-logo.png" alt="Obsidian Labs Logo" width="172" />
+</p>
+<p align="center">
+  <strong>UIIICRDE</strong> · Global Humanity Cooperation &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Obsidian Labs</strong> · Research · Development · Humanity
+</p>
 
 <br/>
 
@@ -22,6 +16,7 @@
 [![Modules](https://img.shields.io/badge/Intel%20Modules-105%20Total-10B981?style=for-the-badge)](#intelligence-disciplines-105-modules)
 [![Tests](https://img.shields.io/badge/GoogleTest-82%2F82%20Passing-16A34A?style=for-the-badge&logo=checkmarx&logoColor=white)](tests/)
 [![Governance](https://img.shields.io/badge/Governance-HTTP%20423%20Locked-EF4444?style=for-the-badge&logo=shield&logoColor=white)](GOVERNANCE.md)
+[![API Keys](https://img.shields.io/badge/Providers-63%20APIs%20Catalogued-0EA5E9?style=for-the-badge)](docs/API_KEYS.md)
 
 [![Local-First](https://img.shields.io/badge/Privacy-100%25%20Local--First-0F172A?style=flat-square&logo=lock&logoColor=34D399)](SECURITY.md)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Phone--Home-0F172A?style=flat-square)](SECURITY.md)
@@ -73,7 +68,7 @@ cd uiiicrde
 
 ## Intelligence Disciplines (105 Modules)
 
-UIIICRDE v4.4.0 packs **105 native C++20 modules** (`74 Functional` · `23 Partial` · `8 Locked at HTTP 423`) across 7 specialized disciplines:
+UIIICRDE v4.4.0 packs **105 native C++20 modules** (`75 Functional` · `22 Partial` · `8 Locked at HTTP 423`) across 7 specialized disciplines:
 
 | Discipline | Modules | What It Does in an Investigation | Key Modules |
 | :--- | :---: | :--- | :--- |
