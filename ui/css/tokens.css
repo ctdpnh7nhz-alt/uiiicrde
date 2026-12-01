@@ -1,0 +1,161 @@
+/* UIIICRDE v4.1 — design tokens.
+   Restrained instrument palette: near-black ink, slate glass, one cool accent.
+   No neon, no gradient text, no decorative glow. Fonts resolve locally. */
+
+@font-face {
+  font-family: "UIIICRDE Sans";
+  src: local("Inter"), local("Geist"), local("Segoe UI Variable Text"), local("Segoe UI");
+  font-display: swap;
+}
+@font-face {
+  font-family: "UIIICRDE Mono";
+  src: local("JetBrains Mono"), local("Geist Mono"), local("Cascadia Mono"),
+       local("SFMono-Regular"), local("Consolas");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Ink surfaces */
+  --ink-000: #06070a;
+  --ink-050: #090b0f;
+  --ink-100: #0d1015;
+  --ink-150: #12151b;
+  --ink-200: #171b22;
+  --ink-300: #1e242d;
+
+  --panel: rgba(19, 22, 29, 0.72);
+  --panel-solid: #12151b;
+  --panel-strong: rgba(24, 28, 36, 0.9);
+  --panel-hover: rgba(255, 255, 255, 0.045);
+
+  /* Hairlines */
+  --line: rgba(255, 255, 255, 0.075);
+  --line-soft: rgba(255, 255, 255, 0.045);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Text, measured on --ink-050 */
+  --text: #eef1f6;          /* 17.8:1 */
+  --text-2: #a9b3c1;        /* 8.7:1 */
+  --text-3: #78828f;        /* 4.6:1 */
+
+  /* Accent: cool slate blue, used sparingly */
+  --accent: #a8c6e4;
+  --accent-strong: #c4daf0;
+  --accent-ink: #08111a;
+  --accent-soft: rgba(168, 198, 228, 0.12);
+  --accent-line: rgba(168, 198, 228, 0.28);
+
+  /* Provenance tiers */
+  --tier-direct: #8acdb6;
+  --tier-direct-soft: rgba(138, 205, 182, 0.12);
+  --tier-external: #d9b987;
+  --tier-external-soft: rgba(217, 185, 135, 0.12);
+  --tier-hypothesis: #b3a6d4;
+  --tier-hypothesis-soft: rgba(179, 166, 212, 0.12);
+
+  /* Status */
+  --ok: #8acdb6;
+  --warn: #d9b987;
+  --danger: #e08f86;
+  --danger-soft: rgba(224, 143, 134, 0.12);
+  --locked: #c99a95;
+
+  /* Geometry */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+
+  /* Type */
+  --sans: "UIIICRDE Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+  --mono: "UIIICRDE Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas,
+    monospace;
+  --fs-micro: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 14px;
+  --fs-md: 15.5px;
+  --fs-lg: 19px;
+  --fs-xl: 24px;
+  --fs-2xl: 30px;
+
+  /* Depth */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 14px 40px -22px rgba(0, 0, 0, 0.85);
+  --shadow-lg: 0 36px 90px -36px rgba(0, 0, 0, 0.95), 0 2px 8px rgba(0, 0, 0, 0.5);
+
+  --rail-width: 72px;
+  --topbar-height: 64px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background:
+    radial-gradient(1100px 620px at 82% -18%, rgba(168, 198, 228, 0.045), transparent 60%),
+    radial-gradient(900px 560px at 4% 112%, rgba(138, 205, 182, 0.03), transparent 58%),
+    var(--ink-000);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, kbd, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+kbd {
+  font-size: 10px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-3);
+}
+::selection { background: rgba(168, 198, 228, 0.25); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
