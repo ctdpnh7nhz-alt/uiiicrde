@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux x64 artefact
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - name: Build
+        run: |
+          cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DUIIICRDE_BUILD_TESTS=ON -DUIIICRDE_BUILD_DESKTOP=OFF
+          cmake --build build/release --parallel
+      - name: Test
+        run: ctest --test-dir build/release --output-on-failure
+      - name: Self-check
+        run: ./build/release/uiiicrde_cli --self-check-governance
+      - name: Package
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          STAGE="dist/UIIICRDE-v${VERSION}-linux-x64"
+          mkdir -p "$STAGE/ui" "$STAGE/docs"
+          cp build/release/uiiicrde_cli "$STAGE/"
+          cp -a ui/. "$STAGE/ui/"
+          cp README.md LICENSE SECURITY.md GOVERNANCE.md CHANGELOG.md "$STAGE/"
+          cp -a docs/. "$STAGE/docs/"
+          cp install.sh "$STAGE/"
+          tar -C dist -czf "dist/UIIICRDE-v${VERSION}-linux-x64.tar.gz" "UIIICRDE-v${VERSION}-linux-x64"
+          (cd dist && sha256sum "UIIICRDE-v${VERSION}-linux-x64.tar.gz" > "linux.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: dist/*
+
+  windows:
+    name: Windows x64 artefact
+    runs-on: windows-2022
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+    steps:
+      - uses: actions/checkout@v4
+      - name: vcpkg
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:VCPKG_ROOT\vcpkg.exe" install webview2:x64-windows wil:x64-windows
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows -DUIIICRDE_BUILD_TESTS=ON -DUIIICRDE_BUILD_DESKTOP=ON
+          cmake --build build/release --parallel
+      - name: Test
+        shell: pwsh
+        run: ctest --test-dir build\release --output-on-failure
+      - name: Self-check
+        shell: pwsh
+        run: .\build\release\uiiicrde_cli.exe --self-check-governance
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          $stage = "dist/UIIICRDE-v$version-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item build/release/UIIICRDE_v4.exe $stage
+          Copy-Item build/release/uiiicrde_cli.exe $stage
+          Copy-Item ui $stage -Recurse
+          Copy-Item README.md,LICENSE,SECURITY.md,GOVERNANCE.md,CHANGELOG.md,install.ps1 $stage
+          Compress-Archive -Path $stage -DestinationPath "dist/UIIICRDE-v$version-windows-x64.zip" -Force
+          Get-FileHash "dist/UIIICRDE-v$version-windows-x64.zip" -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  UIIICRDE-v$version-windows-x64.zip" } |
+            Set-Content "dist/windows.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: dist/*
+
+  publish:
+    name: Publish GitHub release
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt || true
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            UIIICRDE v4.1 — local-first forensic workstation.
+
+            **Install (Windows):** download `windows-x64.zip`, extract, run `install.ps1` or `UIIICRDE_v4.exe`.
+            **Install (Linux):** download `linux-x64.tar.gz`, extract, run `./install.sh`.
+
+            Venice AI: add `VENICE_API_KEY` in Vault & Governance, enable external transmission, then run the AI investigator.
+            The isolated OSINT terminal requires Docker Desktop (Windows) or docker/podman (Linux).

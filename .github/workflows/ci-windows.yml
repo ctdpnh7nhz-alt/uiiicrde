@@ -1,0 +1,73 @@
+name: CI — Windows x64
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+  VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+
+jobs:
+  build:
+    name: MSVC 2022 · Release · Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable GitHub Actions vcpkg cache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:VCPKG_ROOT\vcpkg.exe" install webview2:x64-windows wil:x64-windows
+
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset windows-release
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build --preset windows-release --parallel
+
+      - name: Test
+        shell: pwsh
+        run: ctest --test-dir build\windows-release --output-on-failure
+
+      - name: Governance self-check
+        shell: pwsh
+        run: .\build\windows-release\uiiicrde_cli.exe --self-check-governance
+
+      - name: Assert no forbidden stubs
+        shell: pwsh
+        run: |
+          $hits = Get-ChildItem -Recurse -Include *.cpp,*.hpp,*.h,*.js -Path src,include,ui |
+                  Select-String -Pattern '\bTODO\b|\bFIXME\b|not implemented'
+          if ($hits) { $hits | ForEach-Object { Write-Error $_ }; exit 1 }
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: UIIICRDE-v4.1.0-windows-x64
+          path: |
+            build/windows-release/UIIICRDE_v4.exe
+            build/windows-release/uiiicrde_cli.exe
+            ui/**
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,366 @@
+UIIICRDE ETHICAL SOURCE LICENSE
+Version 1.1 — 2026-11-28
+
+Copyright (c) 2026 UIIICRDE / Obsidian Labs. All rights reserved.
+Founder ID: AR-0427
+Lead Architect: Ryan / Mohamed El Karri
+Co-Developer: Moha / Mohamed El Makki
+Project: UIIICRDE v4.1 (Unidad Internacional de Inteligencia, Investigación,
+Coordinación, Respuesta y Defensa Estratégica)
+
+This license governs the UIIICRDE software, source code, build scripts, schemas,
+documentation, user interface, models, prompts, generated dossiers and any
+derivative work (collectively, the "Work"). It is an Ethical Source license: it
+grants broad rights for human protection and public-interest investigation, and
+it withholds rights for surveillance, repression and offensive exploitation.
+
+BY USING, COPYING, MODIFYING, BUILDING, DISTRIBUTING OR DEPLOYING THE WORK, YOU
+ACCEPT THIS LICENSE IN FULL. IF YOU DO NOT ACCEPT IT, DO NOT USE THE WORK.
+
+================================================================================
+1. DEFINITIONS
+================================================================================
+
+1.1 "You" means the individual or legal entity exercising rights under this
+    license, including employees, contractors and agents acting on its behalf.
+
+1.2 "Work" means the material licensed here, including every file in this
+    repository, compiled binaries, the VerumSeal dossier schema, the module
+    catalogue, prompts and UI assets.
+
+1.3 "Derivative" means any work that copies, adapts, links against, embeds,
+    extracts from, or is substantially derived from the Work, including forks,
+    plugins, model fine-tunes trained on its outputs, and hosted services that
+    expose its functionality.
+
+1.4 "Commercial Use" means any use intended for or directed toward commercial
+    advantage or monetary compensation, including paid investigations, resale,
+    hosted access, bundling with a paid product, or deployment by a for-profit
+    entity in the course of its business.
+
+1.5 "Law Enforcement Use" means use by a police, intelligence, military,
+    border, customs, regulatory or prosecutorial body, whether public or
+    privatised, and whether acting domestically or abroad.
+
+1.6 "Permitted Purpose" means a purpose described in Section 2.1.
+
+1.7 "Governance Boundary" means the compile-time and runtime controls that make
+    modules 17, 22, 35, 43 and 46 unreachable and return HTTP 423.
+
+1.8 "Evidence" means any file, record, hash, timestamp, capture or dataset
+    processed by the Work.
+
+================================================================================
+2. GRANT OF RIGHTS
+================================================================================
+
+2.1 Subject to Sections 3 and 4, You are granted a worldwide, royalty-free,
+    non-exclusive, non-transferable license to use, reproduce, modify, build,
+    test and distribute the Work for:
+
+    (a) personal study, teaching, academic research and security review;
+
+    (b) journalism and public-interest fact-checking;
+
+    (c) pro-bono or cost-only investigation of fraud, missing persons, human
+        trafficking, child sexual exploitation, stalkerware, extortion, or
+        other serious harm to individuals, where the investigation is lawful in
+        the jurisdiction where it is conducted and where it respects the rights
+        of the persons investigated;
+
+    (d) internal evaluation and interoperability testing by a prospective
+        licensee during a written evaluation period of no more than ninety (90)
+        days;
+
+    (e) development of non-commercial tools that comply with this license and
+        preserve every governance invariant described in GOVERNANCE.md.
+
+2.2 You may distribute the Work only under this license, with this file intact,
+    and only to recipients who receive a copy of it.
+
+2.3 You may not sublicense the Work under different terms, or distribute it as
+    part of a package whose terms conflict with this license.
+
+================================================================================
+3. CONDITIONS
+================================================================================
+
+3.1 Attribution. Any distribution, publication of results, or public deployment
+    must retain this license, the copyright notice, and a clear statement that
+    the Work is UIIICRDE v4.1 by Obsidian Labs (AR-0427).
+
+3.2 Modifications. Modified versions must be clearly marked as modified, must
+    not present themselves as the official UIIICRDE build, and must preserve
+    the Governance Boundary. A modified version that removes, weakens or
+    circumvents the Governance Boundary may not use the UIIICRDE name, marks or
+    dossier schema identifier, and this license terminates automatically for
+    that version.
+
+3.3 Local-first integrity. Distributions must not add analytics, telemetry,
+    crash reporting, remote logging, background phone-home, remote kill
+    switches, or covert network access. Any network capability must be explicit,
+    documented, opt-in per run, and auditable by the operator.
+
+3.4 Evidence handling. Distributions must not weaken the 128 MiB evidence
+    ceiling, the dual SHA-256 + BLAKE3 digest, the append-only custody ledger,
+    or the automatic invalidation of human reviews on new evidence.
+
+3.5 Epistemic integrity. Distributions must preserve the three-tier epistemic
+    model (DIRECT_OBSERVATION, EXTERNAL_RECORD, MODEL_HYPOTHESIS) and must not
+    present model hypotheses as verified fact in exported dossiers.
+
+3.6 Untrusted input. Distributions must preserve nonce-delimited untrusted
+    evidence wrapping and must not pass raw evidence text into a model without
+    it.
+
+3.7 Legal compliance. You must comply with all applicable laws, including data
+    protection law, computer misuse law, wiretap law, export control and
+    sanctions. You are solely responsible for the lawful basis of any
+    investigation You conduct.
+
+3.8 Human review. Forensic output must be reviewed by a competent human before
+    it is relied upon in any legal, disciplinary, employment, immigration or
+    public-safety decision. The Work is an investigative aid, not a judge.
+
+================================================================================
+4. PROHIBITED USES
+================================================================================
+
+You may not use the Work, in whole or in part, directly or indirectly, for:
+
+4.1 authoritarian regimes, political police, secret police, or any agency whose
+    purpose includes suppressing dissent, journalists, activists, minorities,
+    religious groups or civil society;
+
+4.2 commercial spyware, stalkerware, offensive mercenary cyber operations, or
+    surveillance-as-a-service;
+
+4.3 mass civilian surveillance, unlawful wiretapping, covert credential
+    harvesting, device compromise, or any processing of personal data without a
+    lawful basis;
+
+4.4 executing, re-enabling, recompiling around or otherwise bypassing the
+    Governance Boundary, or deploying modules 17, 22, 35, 43 or 46;
+
+4.5 covert presence probing, keystroke inference, mixer de-anonymisation,
+    canary deployment or VPN endpoint attribution;
+
+4.6 harassment, stalking, doxxing, intimate-image abuse, or targeting of
+    vulnerable persons, including minors;
+
+4.7 discrimination in employment, housing, credit, insurance, immigration,
+    policing or access to services;
+
+4.8 training, fine-tuning or distilling a model on the Work's outputs in a way
+    that strips epistemic labels or presents generated content as verified
+    forensic fact;
+
+4.9 circumventing the zero-telemetry and local-first guarantees in a distributed
+    build;
+
+4.10 reverse engineering the Governance Boundary for the purpose of defeating
+     it, or assisting any third party to do so.
+
+Any use in Sections 4.1 to 4.10 is a material breach and terminates this
+license immediately.
+
+================================================================================
+5. COMMERCIAL AND INSTITUTIONAL LICENSING
+================================================================================
+
+5.1 Commercial Use and Law Enforcement Use require a separate written license
+    from the copyright holder. Licensing tiers, seat counts, support terms and
+    fees are set out in the applicable commercial agreement.
+
+5.2 A commercial license may add rights (for example, permitted Law Enforcement
+    Use within a jurisdiction that respects due process). It may not remove the
+    prohibitions in Section 4 unless the copyright holder issues a specific,
+    written, publicly documented exception that names the licensee and scope.
+
+5.3 No commercial license authorises deployment of the locked modules.
+
+5.4 Unlicensed Commercial Use or Law Enforcement Use is a breach of this license
+    and may constitute copyright infringement.
+
+5.5 The copyright holder may offer pro-bono or discounted licenses to public
+    defenders, legal aid, NGOs and independent journalists. Requests are
+    reviewed case by case.
+
+================================================================================
+6. DATA PROTECTION AND PRIVACY
+================================================================================
+
+6.1 The Work is designed for local processing. You must not upload case data,
+    evidence or dossiers to a third party unless You have a lawful basis, the
+    data subject has been informed where required, and the transfer is
+    documented in Your audit trail.
+
+6.2 Where the Work transmits data to an external model or OSINT provider, You
+    are the data controller for that transmission. You must review the
+    provider's retention, jurisdiction and subprocessors before enabling it.
+
+6.3 You must honour data-subject rights, preservation orders, disclosure
+    obligations and deletion requests that apply to Your jurisdiction.
+
+6.4 The Work's audit log is part of the forensic record. You must not disable,
+    truncate or falsify it.
+
+================================================================================
+7. SECURITY RESEARCH AND DISCLOSURE
+================================================================================
+
+7.1 Good-faith security research on Your own installation is authorised.
+
+7.2 You must not test vulnerabilities against third-party systems, and You must
+    not use the Work to gain unauthorised access to any system.
+
+7.3 Report vulnerabilities privately as described in SECURITY.md. Do not publish
+    an exploit before a fix or mitigation is available.
+
+7.4 The copyright holder may credit reporters in the changelog unless anonymity
+    is requested.
+
+================================================================================
+8. EXPORT CONTROL AND SANCTIONS
+================================================================================
+
+8.1 You may not use, export, re-export or transfer the Work to any person or
+    entity subject to sanctions, or to any country where such use would violate
+    applicable export-control law.
+
+8.2 You may not use the Work for the development or production of weapons,
+    offensive cyber capabilities, or systems prohibited by international
+    humanitarian law.
+
+================================================================================
+9. PATENTS AND TRADEMARKS
+================================================================================
+
+9.1 Each contributor grants You a non-exclusive, worldwide, royalty-free patent
+    license to make, use, sell and distribute the Work, limited to patent claims
+    necessarily infringed by their contribution alone.
+
+9.2 If You initiate patent litigation alleging that the Work infringes a patent,
+    all rights granted to You under this license terminate as of the filing date.
+
+9.3 No right is granted to use "UIIICRDE", "Obsidian Labs", "VerumSeal" or
+    "AR-0427" as a trademark, except for truthful descriptive reference or as
+    required by Section 3.1.
+
+================================================================================
+10. CONTRIBUTIONS
+================================================================================
+
+10.1 By submitting a contribution, You represent that You have the right to do
+     so and grant the copyright holder a perpetual, irrevocable, worldwide,
+     royalty-free license to use, reproduce, modify, sublicense and distribute
+     the contribution under this license or a later version.
+
+10.2 You retain copyright in Your contribution. You are not entitled to
+     compensation unless separately agreed in writing.
+
+10.3 Contributions that weaken a governance invariant will not be accepted.
+
+================================================================================
+11. AUDIT AND COMPLIANCE
+================================================================================
+
+11.1 A commercial licensee must, on reasonable written request, confirm in
+     writing that it is not using the Work for a prohibited purpose.
+
+11.2 The copyright holder may suspend or terminate a commercial license for
+     material breach after written notice and a thirty (30) day cure period,
+     except for breaches of Section 4, which terminate immediately.
+
+11.3 Nothing in this section requires a licensee to disclose confidential case
+     data or the identity of protected persons.
+
+================================================================================
+12. NO WARRANTY
+================================================================================
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, ACCURACY OF FORENSIC OUTPUT, NON-INFRINGEMENT, AND
+UNINTERRUPTED OR ERROR-FREE OPERATION.
+
+FORENSIC RESULTS ARE PROBABILISTIC, DEPEND ON INPUT QUALITY, AND REQUIRE
+INDEPENDENT HUMAN REVIEW AND LEGAL VALIDATION BEFORE USE IN ANY DECISION.
+
+================================================================================
+13. LIMITATION OF LIABILITY
+================================================================================
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE AUTHORS,
+COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, PUNITIVE OR CONSEQUENTIAL DAMAGES, OR FOR ANY LOSS OF
+PROFITS, DATA, EVIDENCE, REPUTATION OR BUSINESS OPPORTUNITY, ARISING FROM OR
+RELATED TO THE WORK OR THIS LICENSE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGES.
+
+THE TOTAL AGGREGATE LIABILITY OF THE COPYRIGHT HOLDER UNDER THIS LICENSE SHALL
+NOT EXCEED THE AMOUNT PAID BY YOU FOR THE WORK IN THE TWELVE (12) MONTHS
+PRECEDING THE CLAIM, OR EUR 100 IF NO AMOUNT WAS PAID.
+
+NOTHING IN THIS LICENSE EXCLUDES LIABILITY THAT CANNOT LAWFULLY BE EXCLUDED.
+
+================================================================================
+14. TERMINATION
+================================================================================
+
+14.1 This license terminates automatically and immediately upon any breach of
+     Section 4, or upon failure to cure a breach of Section 3 within thirty (30)
+     days of written notice.
+
+14.2 On termination You must cease all use, destroy all copies and derivatives
+     in Your control, and certify destruction in writing if requested.
+
+14.3 Sections 4, 6, 8, 9, 12, 13, 14 and 15 survive termination.
+
+14.4 Termination does not affect the validity of dossiers lawfully produced and
+     human-reviewed before termination, provided they retain their epistemic
+     labels and hash manifests.
+
+================================================================================
+15. MISCELLANEOUS
+================================================================================
+
+15.1 If any provision is held unenforceable, it is limited to the minimum extent
+     necessary and the remaining provisions remain in force.
+
+15.2 This license is the entire agreement regarding the Work and supersedes any
+     prior discussion, unless a separate written commercial agreement applies.
+     In case of conflict, the commercial agreement controls for that licensee.
+
+15.3 No waiver of a breach is a waiver of any later breach.
+
+15.4 You may not assign this license without written consent, except as part of
+     a merger or sale of substantially all assets, provided the assignee accepts
+     this license in writing.
+
+15.5 This license is governed by the laws of Spain, without regard to
+     conflict-of-law rules. The courts of Barcelona have exclusive jurisdiction,
+     except where mandatory consumer or employment law provides otherwise.
+
+15.6 The English text is authoritative. Translations are for convenience only.
+
+15.7 This license is not a statement that the Work is fit for any particular
+     legal standard of evidence. Admissibility is determined by the court, not by
+     this license.
+
+================================================================================
+16. HUMAN PROTECTION COMMITMENT
+================================================================================
+
+UIIICRDE is built so that lawful, white-hat investigation can be faster and more
+accountable than the harm it opposes. Revenue from commercial and institutional
+licenses funds engineering, local model tooling and infrastructure, and supports
+a free public victim-reporting portal and pro-bono disclosure to legitimate
+authorities.
+
+If You deploy the Work to harm people, You are acting against the purpose of
+this license and outside the permission it grants.
+
+================================================================================
+END OF LICENSE
+================================================================================
