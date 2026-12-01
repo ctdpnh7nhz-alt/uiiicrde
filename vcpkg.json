@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "uiiicrde-v4",
+  "version-string": "4.3.0",
+  "description": "UIIICRDE v4.3 local-first forensic OSINT/GEOINT/MASINT workstation (Obsidian Labs / AR-0427)",
+  "homepage": "https://github.com/moha20299ea-blip/uiiicrde-v4-cpp",
+  "license": "SEE LICENSE IN LICENSE",
+  "builtin-baseline": "ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0",
+  "dependencies": [
+    "sqlite3",
+    {
+      "name": "gtest",
+      "host": true
+    }
+  ],
+  "features": {
+    "webview2": {
+      "description": "Microsoft Edge WebView2 SDK for the native Windows UI host",
+      "dependencies": [
+        "webview2",
+        "wil"
+      ]
+    },
+    "network": {
+      "description": "libcurl transport for HTTPS OSINT adapters and external LLM providers",
+      "dependencies": [
+        "curl"
+      ]
+    },
+    "media": {
+      "description": "OpenCV + FFmpeg + KissFFT acceleration for image/audio modules",
+      "dependencies": [
+        "opencv4",
+        "ffmpeg",
+        "kissfft"
+      ]
+    },
+    "ocr": {
+      "description": "Offline Tesseract OCR for document evidence",
+      "dependencies": [
+        "tesseract"
+      ]
+    },
+    "docs": {
+      "description": "libharu PDF writer (the default build uses the in-tree deterministic writer)",
+      "dependencies": [
+        "libharu"
+      ]
+    },
+    "archives": {
+      "description": "ZIP bomb-safe archive inspection",
+      "dependencies": [
+        "minizip-ng",
+        "zlib"
+      ]
+    },
+    "logging": {
+      "description": "spdlog structured logging (the default build writes JSONL audit logs in-tree)",
+      "dependencies": [
+        "spdlog"
+      ]
+    }
+  }
+}
