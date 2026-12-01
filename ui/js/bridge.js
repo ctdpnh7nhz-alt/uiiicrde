@@ -151,6 +151,7 @@
     },
 
     health() { return this.request("GET", "/api/v1/health"); },
+    listModules() { return this.request("GET", "/api/v1/modules"); },
     listCases() { return this.request("GET", "/api/v1/cases"); },
     createCase(payload) { return this.request("POST", "/api/v1/cases", payload); },
     getCase(caseId) { return this.request("GET", "/api/v1/cases/" + encodeURIComponent(caseId)); },

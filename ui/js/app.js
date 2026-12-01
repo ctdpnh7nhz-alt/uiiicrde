@@ -9,7 +9,7 @@
   const formatBytes = global.UIIICRDE.formatBytes;
   const messageHtml = global.UIIICRDE.messageHtml;
 
-  const VIEWS = ["workspace", "evidence", "map", "report", "settings"];
+  const VIEWS = ["workspace", "modules", "evidence", "map", "report", "settings"];
   const VIEW_TITLES = {
     workspace: "Workspace",
     evidence: "Evidence",
@@ -88,7 +88,10 @@
     async start() {
       try {
         await Store.loadHealth();
+        await Store.loadModules();
         await Store.loadCases();
+        const mc = document.getElementById("rail-mod-count");
+        if (mc && Store.state.modules.length) mc.textContent = String(Store.state.modules.length);
         await Store.loadGateway().catch(() => ({}));
         if (Store.state.activeCaseId) {
           Store.loadThread(Store.state.activeCaseId);
@@ -105,7 +108,48 @@
       }
     },
 
+    setThinkingPhase(phase, label) {
+      if (this.topbarPill) this.topbarPill.setPhase(phase, label);
+    },
+
+    async runQuickModule(moduleId) {
+      if (!Store.state.activeCaseId) {
+        this.toast("Open or create a case first", "warn");
+        return;
+      }
+      this.setThinkingPhase("correlating", "Running MOD-" + moduleId);
+      try {
+        const ev = (Store.state.evidence && Store.state.evidence[0]) || null;
+        const payload = { case_id: Store.state.activeCaseId };
+        if (ev) {
+          payload.evidence_id = ev.id;
+          if (ev.blob_path) payload.path = ev.blob_path;
+        }
+        await Bridge.runModule(moduleId, payload);
+        this.setThinkingPhase("resolving", "Sealing");
+        await Store.loadCaseDetail(Store.state.activeCaseId);
+        this.renderCurrentView();
+        this.toast("MOD-" + moduleId + " completed and chained to custody", "ok");
+      } catch (err) {
+        this.toast(friendly(err), "error");
+      } finally {
+        setTimeout(() => this.setThinkingPhase("done", "Standby"), 700);
+      }
+    },
+
     bindChrome() {
+      const bootCanvas = document.getElementById("boot-ascii");
+      if (bootCanvas && global.UIIICRDE.AsciiEngine) {
+        global.UIIICRDE.AsciiEngine.mount(bootCanvas, { cols: 60, rows: 20, fontSize: 10, speed: 1.1 });
+      }
+      const bootPill = document.getElementById("boot-thinking-pill");
+      if (bootPill && global.UIIICRDE.ThinkingPill) {
+        global.UIIICRDE.ThinkingPill.mount(bootPill, { width: 170, height: 46, phase: "reasoning", label: "Booting" });
+      }
+      const topPill = document.getElementById("topbar-thinking-pill");
+      if (topPill && global.UIIICRDE.ThinkingPill) {
+        this.topbarPill = global.UIIICRDE.ThinkingPill.mount(topPill, { width: 146, height: 38, phase: "reasoning" });
+      }
       document.getElementById("rail-nav")?.addEventListener("click", (event) => {
         const button = event.target.closest("[data-view]");
         if (button) this.setView(button.dataset.view);
@@ -156,7 +200,7 @@
 
       document.addEventListener("keydown", (event) => {
         const modifier = event.ctrlKey || event.metaKey;
-        if (modifier && event.key >= "1" && event.key <= "5") {
+        if (modifier && event.key >= "1" && event.key <= "6") {
           event.preventDefault();
           this.setView(VIEWS[Number(event.key) - 1]);
           return;

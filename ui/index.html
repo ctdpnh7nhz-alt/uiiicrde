@@ -5,24 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <title>UIIICRDE — Forensic Workstation</title>
+  <title>UIIICRDE v4.4.0 — Forensic Workstation</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/layout.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/views.css" />
+  <link rel="stylesheet" href="/css/v44-overhaul.css" />
 </head>
 <body>
   <div class="boot" id="boot">
-    <div class="boot-mark">U</div>
-    <p>Preparing the workstation</p>
+    <div class="boot-ascii-wrap">
+      <canvas id="boot-ascii" aria-hidden="true"></canvas>
+      <div class="boot-brand">
+        <img class="boot-logo" src="/assets/uiiicrde-logo.png" alt="UIIICRDE Emblem" />
+        <div class="boot-brand-text">
+          <strong>UIIICRDE <span>v4.4.0</span></strong>
+          <small>OBSIDIAN LABS · LOCAL-FIRST FORENSIC WORKSTATION</small>
+        </div>
+      </div>
+      <div class="boot-pill-slot" id="boot-thinking-pill"></div>
+      <p class="boot-status">Initializing 105 C++20 modules · verifying SQLite WAL custody chain</p>
+    </div>
   </div>
 
   <div class="auth" id="auth-gate" hidden>
     <form class="auth-card" id="auth-form" autocomplete="off">
-      <div class="auth-mark">U</div>
-      <h1>UIIICRDE</h1>
-      <p class="auth-sub">This workstation is bound to your machine. Enter the session token printed
-        by <code>uiiicrde_cli --serve</code> to open it.</p>
+      <img class="auth-logo" src="/assets/uiiicrde-logo.png" alt="UIIICRDE" />
+      <h1>UIIICRDE <span>v4.4.0</span></h1>
+      <p class="auth-sub">Bound locally to this machine. Enter the session token printed by
+        <code>uiiicrde_cli --serve</code> (or launch <code>UIIICRDE_v4.exe</code> directly for zero-port native IPC).</p>
       <label class="field">
         <span>Session token</span>
         <input id="auth-token" type="password" spellcheck="false" autocomplete="off"
@@ -30,53 +42,71 @@
       </label>
       <p class="auth-error" id="auth-error" role="alert"></p>
       <button class="btn btn-primary btn-block" type="submit">Open workstation</button>
-      <p class="auth-foot">Local-first · zero telemetry · evidence sealed on this device</p>
+      <p class="auth-foot">Obsidian Labs · zero telemetry · dual SHA-256 + BLAKE3 custody</p>
     </form>
   </div>
 
   <div class="shell" id="shell" hidden>
     <aside class="rail" aria-label="Workspace navigation">
-      <div class="rail-mark" title="UIIICRDE">U</div>
+      <button class="rail-mark" type="button" data-view="workspace" title="UIIICRDE v4.4.0 · Obsidian Labs">
+        <img src="/assets/uiiicrde-logo.png" alt="UIIICRDE" />
+      </button>
       <nav class="rail-nav">
-        <button class="rail-btn" data-view="workspace" aria-label="Workspace" title="Workspace · Ctrl+1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4A1 1 0 0 1 4 18.6V6.5Z"/></svg>
+        <button class="rail-btn" data-view="workspace" aria-label="Command" title="Command · Ctrl+1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span class="rail-label">Command</span>
         </button>
-        <button class="rail-btn" data-view="evidence" aria-label="Evidence" title="Evidence · Ctrl+2">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+        <button class="rail-btn" data-view="modules" aria-label="Modules" title="105 Modules · Ctrl+2">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
+          <span class="rail-label">Modules</span>
+          <span class="rail-badge" id="rail-mod-count">105</span>
         </button>
-        <button class="rail-btn" data-view="map" aria-label="Geospatial" title="Geospatial · Ctrl+3">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <button class="rail-btn" data-view="evidence" aria-label="Evidence" title="Evidence · Ctrl+3">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="rail-label">Evidence</span>
         </button>
-        <button class="rail-btn" data-view="report" aria-label="Report" title="Report · Ctrl+4">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h4M9 12h6M9 16h6"/></svg>
+        <button class="rail-btn" data-view="map" aria-label="Geospatial" title="Geospatial · Ctrl+4">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18"/></svg>
+          <span class="rail-label">GeoOSINT</span>
+        </button>
+        <button class="rail-btn" data-view="report" aria-label="Dossier" title="Dossier & Findings · Ctrl+5">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span class="rail-label">Dossier</span>
         </button>
       </nav>
       <div class="rail-bottom">
-        <button class="rail-btn" data-view="settings" aria-label="Settings" title="Settings · Ctrl+5">
+        <button class="rail-btn" data-view="settings" aria-label="Settings" title="Settings · Ctrl+6">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7l2.8-2.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+          <span class="rail-label">Settings</span>
         </button>
-        <span class="rail-state" id="rail-state" title="Workstation online"></span>
+        <span class="rail-state" id="rail-state" title="Workstation online · Zero telemetry"></span>
       </div>
     </aside>
 
     <div class="stage">
       <header class="topbar">
-        <button class="case-chip" id="case-chip" type="button" aria-haspopup="dialog">
-          <span class="case-chip-dot"></span>
-          <span class="case-chip-text">
-            <span class="case-chip-label">Active case</span>
-            <strong id="case-name">No case yet</strong>
-          </span>
-          <span class="case-chip-count" id="case-count">0</span>
-          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
-        </button>
+        <div class="topbar-left">
+          <button class="case-chip" id="case-chip" type="button" aria-haspopup="dialog">
+            <span class="case-chip-dot"></span>
+            <span class="case-chip-text">
+              <span class="case-chip-label">Active case</span>
+              <strong id="case-name">No case yet</strong>
+            </span>
+            <span class="case-chip-count" id="case-count">0</span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+          </button>
+          <div class="topbar-pill-slot" id="topbar-thinking-pill" title="Live AI Reasoning Phase"></div>
+        </div>
         <div class="topbar-actions">
-          <button class="ghost-btn" id="palette-open" type="button" title="Search (Ctrl+K)">
+          <button class="ghost-btn" id="palette-open" type="button" title="Command Palette (Ctrl+K)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
             <span>Search</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button class="ghost-btn ghost-btn-quiet" id="new-case" type="button">New case</button>
+          <button class="ghost-btn ghost-btn-quiet" id="new-case" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New case</span>
+          </button>
           <button class="mode-pill" id="mode-pill" type="button" title="Retrieval settings">
             <span class="mode-dot"></span>
             <span id="mode-label">Local analysis</span>
@@ -101,7 +131,7 @@
     <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search">
       <div class="palette-input-row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <input id="palette-input" type="text" placeholder="Search cases, evidence or actions"
+        <input id="palette-input" type="text" placeholder="Search cases, 105 modules, evidence, or commands"
                autocomplete="off" spellcheck="false" />
         <kbd>Esc</kbd>
       </div>
@@ -116,10 +146,13 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <input id="file-input" type="file" multiple hidden
-         accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.csv,.json,.eml,.md,.log,.xml,.html" />
+         accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.csv,.json,.eml,.md,.log,.xml,.html,.pcap,.lnk" />
 
   <script src="/js/bridge.js"></script>
   <script src="/js/store.js"></script>
+  <script src="/js/thinking-pill.js"></script>
+  <script src="/js/ascii-engine.js"></script>
+  <script src="/js/globe-canvas.js"></script>
   <script src="/js/views.js"></script>
   <script src="/js/app.js"></script>
 </body>

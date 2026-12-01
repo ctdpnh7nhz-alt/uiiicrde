@@ -2,13 +2,13 @@
 
 <table>
   <tr>
-    <td align="center" width="220">
-      <img src="assets/uiiicrde-logo.png" alt="UIIICRDE Logo" height="165" /><br/>
+    <td align="center" width="260">
+      <img src="assets/uiiicrde-logo.png" alt="UIIICRDE Logo" width="146" /><br/>
       <strong>UIIICRDE</strong><br/>
       <sub>Global Humanity Cooperation</sub>
     </td>
-    <td align="center" width="220">
-      <img src="assets/obsidian-labs-logo.png" alt="Obsidian Labs Logo" height="165" /><br/>
+    <td align="center" width="260">
+      <img src="assets/obsidian-labs-logo.png" alt="Obsidian Labs Logo" width="194" /><br/>
       <strong>Obsidian Labs</strong><br/>
       <sub>Research · Development · Humanity</sub>
     </td>

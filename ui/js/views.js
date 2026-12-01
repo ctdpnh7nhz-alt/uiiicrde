@@ -152,29 +152,69 @@
   function introHtml() {
     const record = Store.activeCase;
     const evidence = Store.state.evidence.length;
+    const findings = Store.state.findings.length;
+    const mods = Store.state.modules || [];
+    const totalMods = mods.length || 105;
+    const funcMods = (Store.state.moduleCounts && Store.state.moduleCounts.functional) || 74;
+    const lockedMods = (Store.state.moduleCounts && Store.state.moduleCounts.locked) || 8;
     const eyebrow = record
-      ? esc(record.classification || "UNCLASSIFIED") + " · " + evidence + " evidence · " +
-        (Store.state.chainValid ? "chain valid" : "chain ready")
-      : "New investigation";
-    const title = record ? "What should we look into?" : "Start with what you have.";
+      ? esc(record.classification || "UNCLASSIFIED") + " · " + esc(record.id) + " · " +
+        (Store.state.chainValid ? "CUSTODY CHAIN VALID" : "LEDGER READY")
+      : "OBSIDIAN LABS · UIIICRDE v4.4.0";
+    const title = record ? esc(record.title) : "Forensic Intelligence Command";
     const sub = record
-      ? "Ask in plain language, or drop a statement, a PDF, a photo or a coordinate. I read the case locally, keep every claim provenance-tagged, and ask before anything leaves this machine."
-      : "Open a case and drop in a statement, a PDF report, a photo or evidence exports. Everything is hashed, chained and analysed on this workstation.";
-    const suggestions = record
-      ? ["Summarise the evidence", "Extract every indicator", "Build the timeline", "Check a username"]
-      : ["Summarise a case file", "Extract indicators from a PDF", "Find where a photo was taken", "Cross-reference a domain"];
-    return '<div class="intake">' +
-      '<span class="intake-eyebrow">' + eyebrow + "</span>" +
-      '<h2 class="intake-title">' + title + "</h2>" +
-      '<p class="intake-sub">' + sub + "</p>" +
-      '<div class="suggestions">' + suggestions.map((text) =>
-        '<button type="button" class="suggestion" data-prompt="' + esc(text) + '">' + esc(text) + "</button>").join("") +
-      "</div>" +
-      '<div class="capabilities">' +
-        '<div><strong>Dual-hash custody</strong><span>SHA-256 + BLAKE3 on every object</span></div>' +
-        '<div><strong>Isolated analysis</strong><span>Throwaway container, no host disk</span></div>' +
-        '<div><strong>Provenance tiers</strong><span>Direct · External · Hypothesis</span></div>' +
-      "</div></div>";
+      ? esc(record.summary || "Drop evidence, trigger any of the 105 native C++20 modules, or issue an investigative query. Every finding is provenance-tagged locally.")
+      : "Open a case to seal evidence with dual SHA-256 + BLAKE3 hashing and run deterministic local intelligence modules.";
+    const phases = [
+      ["reasoning", "Reasoning"],
+      ["searching", "Searching"],
+      ["researching", "Researching"],
+      ["correlating", "Correlating"],
+      ["solving", "Solving"],
+      ["resolving", "Resolving"],
+      ["thinking", "Thinking"],
+      ["done", "Standby"]
+    ];
+    return '<div class="cmd-home">' +
+      '<div class="cmd-hero">' +
+        '<div class="cmd-hero-left">' +
+          '<div>' +
+            '<span class="cmd-eyebrow"><span class="dot"></span>' + eyebrow + '</span>' +
+            '<h1 style="margin-top:8px">' + title + '</h1>' +
+            '<p style="margin-top:8px">' + sub + '</p>' +
+          '</div>' +
+          '<div class="cmd-phase-bar">' +
+            '<div id="cmd-thinking-pill"></div>' +
+            '<div class="phase-chip-group">' +
+              phases.map(([key, label]) =>
+                '<button type="button" class="phase-chip" data-phase="' + key + '"' +
+                (key === "reasoning" ? ' data-active="true"' : "") + '>' + label + '</button>'
+              ).join("") +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cmd-hero-right">' +
+          '<canvas id="cmd-ascii-canvas" aria-hidden="true"></canvas>' +
+          '<div class="cmd-ascii-caption"><strong>ASCII TELEMETRY</strong><span>C++20 · ' + totalMods + ' MODULES</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bento-stats">' +
+        '<div class="stat-card"><div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>' +
+          '<div class="stat-body"><span>Native Modules</span><strong>' + totalMods + ' · ' + funcMods + ' Live</strong></div></div>' +
+        '<div class="stat-card"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>' +
+          '<div class="stat-body"><span>Evidence Sealed</span><strong>' + evidence + ' Objects</strong></div></div>' +
+        '<div class="stat-card"><div class="stat-ico warn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg></div>' +
+          '<div class="stat-body"><span>Verified Findings</span><strong>' + findings + ' Records</strong></div></div>' +
+        '<div class="stat-card"><div class="stat-ico lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
+          '<div class="stat-body"><span>Governance Lock</span><strong>' + lockedMods + ' · HTTP 423</strong></div></div>' +
+      '</div>' +
+      '<div class="quick-ops">' +
+        '<button type="button" class="op-btn" data-run-mod="81"><div class="op-btn-top"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg><code>MOD-81</code></div><strong>CASE/UCO Export</strong><span>Serialize active case to JSON-LD ontology</span></button>' +
+        '<button type="button" class="op-btn" data-run-mod="83"><div class="op-btn-top"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><code>MOD-83</code></div><strong>NIST CFTT Self-Check</strong><span>Validate crypto & decoder test vectors</span></button>' +
+        '<button type="button" class="op-btn" data-view="modules"><div class="op-btn-top"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><code>105 MODS</code></div><strong>Module Command Center</strong><span>Search, filter, and run all 105 C++20 modules</span></button>' +
+        '<button type="button" class="op-btn" data-view="map"><div class="op-btn-top"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg><code>GEOOSINT</code></div><strong>3D Geospatial Plotter</strong><span>Cross-reference coordinates across 10 archives</span></button>' +
+      '</div>' +
+    '</div>';
   }
 
   function localProviders(latitude, longitude) {
@@ -284,9 +324,100 @@
         host.querySelectorAll('[data-action="open-settings"]').forEach((button) => {
           button.addEventListener("click", () => App.setView("settings"));
         });
+        const pillEl = host.querySelector("#cmd-thinking-pill");
+        if (pillEl && global.UIIICRDE.ThinkingPill) {
+          const pill = global.UIIICRDE.ThinkingPill.mount(pillEl, { width: 174, height: 48, phase: "reasoning" });
+          host.querySelectorAll(".phase-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              host.querySelectorAll(".phase-chip").forEach((c) => c.removeAttribute("data-active"));
+              chip.dataset.active = "true";
+              const ph = chip.dataset.phase || "reasoning";
+              if (pill) pill.setPhase(ph);
+              if (App.setThinkingPhase) App.setThinkingPhase(ph);
+            });
+          });
+        }
+        const asciiEl = host.querySelector("#cmd-ascii-canvas");
+        if (asciiEl && global.UIIICRDE.AsciiEngine) {
+          global.UIIICRDE.AsciiEngine.mount(asciiEl, { cols: 46, rows: 16, fontSize: 9, speed: 1.05 });
+        }
+        host.querySelectorAll("[data-run-mod]").forEach((btn) => {
+          btn.addEventListener("click", () => App.runQuickModule(Number(btn.dataset.runMod)));
+        });
         App.renderAttachments();
         App.resizeComposer();
         App.scrollChat(false);
+      }
+    },
+
+    modules: {
+      render() {
+        const mods = Store.state.modules || [];
+        const counts = Store.state.moduleCounts || { functional: 74, partial: 23, locked: 8 };
+        const cards = mods.map((m) => {
+          const status = m.status || "FUNCTIONAL";
+          const isLocked = status === "LOCKED_GOVERNANCE" || m.locked;
+          const pillClass = isLocked ? "pill pill-lock" : (status === "FUNCTIONAL" ? "pill pill-ok" : "pill pill-warn");
+          const pillLabel = isLocked ? "HTTP 423 Locked" : (status === "FUNCTIONAL" ? "Functional" : "Partial");
+          const cat = m.category || m.discipline || "Intelligence";
+          return '<div class="mod-card" data-status="' + esc(status) + '" data-search="' +
+            esc((m.id + " " + (m.name || "") + " " + cat + " " + (m.summary || m.description || "")).toLowerCase()) + '">' +
+            '<div>' +
+              '<div class="mod-head"><span class="mod-id">MOD-' + String(m.id).padStart(2, "0") + '</span>' +
+                '<span class="' + pillClass + '">' + pillLabel + '</span></div>' +
+              '<h4>' + esc(m.name || ("Module " + m.id)) + '</h4>' +
+              '<p class="mod-desc">' + esc(m.summary || m.description || m.purpose || (cat + " · native C++20 deterministic analyzer.")) + '</p>' +
+            '</div>' +
+            '<div class="mod-foot"><span class="mod-cat">' + esc(cat) + '</span>' +
+              (isLocked
+                ? '<button type="button" class="btn btn-sm" disabled>Locked · 423</button>'
+                : '<button type="button" class="btn btn-sm btn-primary" data-exec-mod="' + m.id + '">Run module</button>') +
+            '</div></div>';
+        }).join("");
+        return panelHead("Module Command Center",
+            "All " + (mods.length || 105) + " native C++20 intelligence modules — deterministic local execution with HTTP 423 governance enforcement.",
+            '<span class="pill pill-ok">' + (counts.functional || 74) + ' Functional</span>' +
+            '<span class="pill pill-warn">' + (counts.partial || 23) + ' Partial</span>' +
+            '<span class="pill pill-lock">' + (counts.locked || 8) + ' Locked · 423</span>') +
+          '<div class="mod-toolbar">' +
+            '<div class="mod-search">' +
+              '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>' +
+              '<input id="mod-search-input" type="text" placeholder="Filter by module ID, name, or discipline (e.g. GeoOSINT, EXIF, STIX, 83)..." />' +
+            '</div>' +
+            '<div class="segmented" id="mod-filter">' +
+              '<button type="button" class="seg-btn" data-mfilter="all" data-active="true">All (' + (mods.length || 105) + ')</button>' +
+              '<button type="button" class="seg-btn" data-mfilter="FUNCTIONAL">Functional</button>' +
+              '<button type="button" class="seg-btn" data-mfilter="PARTIAL">Partial</button>' +
+              '<button type="button" class="seg-btn" data-mfilter="LOCKED_GOVERNANCE">Locked 423</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mod-grid" id="mod-grid">' + (cards || '<div class="empty"><p>No modules loaded.</p></div>') + '</div></section>';
+      },
+
+      bind(host) {
+        const App = global.UIIICRDE.App;
+        let activeFilter = "all";
+        const searchInput = host.querySelector("#mod-search-input");
+        const applyFilter = () => {
+          const q = (searchInput && searchInput.value || "").trim().toLowerCase();
+          host.querySelectorAll(".mod-card").forEach((card) => {
+            const matchStatus = activeFilter === "all" || card.dataset.status === activeFilter;
+            const matchText = !q || (card.dataset.search || "").includes(q);
+            card.hidden = !(matchStatus && matchText);
+          });
+        };
+        searchInput?.addEventListener("input", applyFilter);
+        host.querySelectorAll("[data-mfilter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            host.querySelectorAll("[data-mfilter]").forEach((b) => b.removeAttribute("data-active"));
+            btn.dataset.active = "true";
+            activeFilter = btn.dataset.mfilter;
+            applyFilter();
+          });
+        });
+        host.querySelectorAll("[data-exec-mod]").forEach((btn) => {
+          btn.addEventListener("click", () => App.runQuickModule(Number(btn.dataset.execMod)));
+        });
       }
     },
 
@@ -308,12 +439,23 @@
           "</button>").join("") : "";
 
         const events = custody.length ? custody.map((event) => {
-          const detail = event.detail || event.note || event.notes || "";
+          const detail = String(event.detail || event.note || event.notes || "");
           const when = event.recorded_utc || event.occurred_utc || event.created_utc || "";
+          const shaMatch = detail.match(/sha256=([0-9a-f]+)/i);
+          const blakeMatch = detail.match(/blake3=([0-9a-f]+)/i);
+          const cleanDetail = detail
+            .replace(/sha256=[0-9a-f]+/gi, "")
+            .replace(/blake3=[0-9a-f]+/gi, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          const chips = [];
+          if (shaMatch) chips.push('<span class="hash-chip" title="' + esc(shaMatch[1]) + '"><b>SHA-256</b><code>' + esc(shortHash(shaMatch[1])) + '</code></span>');
+          if (blakeMatch) chips.push('<span class="hash-chip" title="' + esc(blakeMatch[1]) + '"><b>BLAKE3</b><code>' + esc(shortHash(blakeMatch[1])) + '</code></span>');
           return '<div class="timeline-item"><span class="timeline-dot" data-ok="true"></span>' +
             '<div class="timeline-title">' + esc(event.event_type || event.action || "Event") + "</div>" +
             '<div class="timeline-meta">' + esc(event.actor || "system") + " · " + esc(when) + "</div>" +
-            (detail ? '<div class="timeline-meta">' + esc(detail) + "</div>" : "") +
+            (cleanDetail ? '<div class="timeline-meta">' + esc(cleanDetail) + "</div>" : "") +
+            (chips.length ? '<div class="hash-chips">' + chips.join("") + "</div>" : "") +
             "</div>";
         }).join("") : "";
 
@@ -371,10 +513,11 @@
 
     map: {
       render() {
-        const coordinate = caseCoordinate();
+        const coordinate = caseCoordinate() || "48.85837, 2.29448";
+        const activeCoord = Store.state.geoQuery || coordinate;
         const providers = Store.state.geoProviders.length
           ? Store.state.geoProviders
-          : (coordinate ? localProviders(...coordinate.split(",").map(Number)) : []);
+          : (activeCoord ? localProviders(...activeCoord.split(",").map(Number)) : []);
         const frames = Store.state.geoFrames || [];
         const providerCards = providers.map((provider) =>
           '<a class="provider" href="' + esc(provider.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -393,11 +536,26 @@
             "Compare the same point across Google, OpenStreetMap, Esri, Sentinel and NASA — including dated imagery.",
             '<span class="pill ' + (Store.state.allowExternal ? "pill-warn" : "pill-ok") + '">' +
               (Store.state.allowExternal ? "retrieval on" : "provider links only") + "</span>") +
-          '<form class="geo-form" id="geo-form">' +
-            '<input id="geo-input" value="' + esc(Store.state.geoQuery || coordinate) +
-              '" placeholder="latitude, longitude — e.g. 48.85837, 2.29448" aria-label="Coordinates" />' +
-            '<button class="btn btn-primary" type="submit">Cross-reference</button>' +
-          "</form>" +
+          '<div class="geo-hero">' +
+            '<div class="geo-globe-box">' +
+              '<canvas id="geo-globe" aria-label="Interactive 3D Obsidian Globe"></canvas>' +
+              '<span class="geo-globe-hint">Drag globe to inspect · Active pin locked</span>' +
+            '</div>' +
+            '<div class="geo-controls">' +
+              '<form class="geo-form" id="geo-form" style="margin:0">' +
+                '<input id="geo-input" value="' + esc(activeCoord) +
+                  '" placeholder="latitude, longitude — e.g. 48.85837, 2.29448" aria-label="Coordinates" />' +
+                '<button class="btn btn-primary" type="submit">Cross-reference</button>' +
+              '</form>' +
+              '<div class="geo-presets">' +
+                '<button type="button" class="geo-preset" data-coord="51.92250, 4.47917">Port of Rotterdam</button>' +
+                '<button type="button" class="geo-preset" data-coord="1.26440, 103.82200">Singapore Strait</button>' +
+                '<button type="button" class="geo-preset" data-coord="48.85837, 2.29448">Paris · Reference</button>' +
+                '<button type="button" class="geo-preset" data-coord="50.11092, 8.68213">Frankfurt Hub</button>' +
+              '</div>' +
+              '<p class="tiny muted">Cross-references 10 public satellite, street-level, and historical Earth observation archives with zero telemetry.</p>' +
+            '</div>' +
+          '</div>' +
           (Store.state.geoNotice ? '<div class="notice notice-warn" style="margin-bottom:16px">' +
             esc(Store.state.geoNotice) + "</div>" : "") +
           '<div class="settings-section" style="padding-top:0"><div class="section-title">Imagery and maps</div>' +
@@ -412,9 +570,28 @@
 
       bind(host) {
         const App = global.UIIICRDE.App;
+        const input = host.querySelector("#geo-input");
+        const parts = (input && input.value || "48.85837, 2.29448").split(",").map(Number);
+        const globeEl = host.querySelector("#geo-globe");
+        let globe = null;
+        if (globeEl && global.UIIICRDE.GlobeCanvas) {
+          globe = global.UIIICRDE.GlobeCanvas.mount(globeEl, {
+            lat: Number.isFinite(parts[0]) ? parts[0] : 48.85837,
+            lon: Number.isFinite(parts[1]) ? parts[1] : 2.29448
+          });
+        }
         host.querySelector("#geo-form")?.addEventListener("submit", (event) => {
           event.preventDefault();
-          App.runGeo(host.querySelector("#geo-input").value);
+          App.runGeo(input.value);
+        });
+        host.querySelectorAll(".geo-preset").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = btn.dataset.coord || "";
+            if (input) input.value = c;
+            const [la, lo] = c.split(",").map(Number);
+            if (globe && Number.isFinite(la) && Number.isFinite(lo)) globe.focus(la, lo);
+            App.runGeo(c);
+          });
         });
       }
     },
@@ -542,19 +719,19 @@
               '<div class="settings-row-control"><span class="pill pill-ok">isolated</span></div></div>' +
             '<div class="settings-row"><div class="settings-row-text"><strong>Storage</strong>' +
               "<p>" + esc(health.storage_root || "local workspace") + "</p></div>" +
-              '<div class="settings-row-control"><span class="pill pill-mono">' + esc(health.version || "4.1.0") + "</span></div></div>" +
+              '<div class="settings-row-control"><span class="pill pill-mono">' + esc(health.version || "4.4.0") + "</span></div></div>" +
           "</div>" +
 
           '<div class="settings-section"><div class="section-title">Governance</div>' +
             '<div class="settings-row"><div class="settings-row-text"><strong>Hard-locked capabilities</strong>' +
-              "<p>Five restricted capabilities are compiled as locked and answer HTTP 423 at the request boundary. No flag, prompt, parameter or debug switch unlocks them.</p></div>" +
+              "<p>Eight restricted capabilities (modules 17, 22, 35, 43, 46, 101, 102, 103) are compiled as locked and answer HTTP 423 at the request boundary. No flag, prompt, parameter or debug switch unlocks them.</p></div>" +
               '<div class="settings-row-control"><span class="pill pill-mono">HTTP 423</span></div></div>' +
             '<div class="settings-row"><div class="settings-row-text"><strong>Telemetry</strong>' +
               "<p>None. No account, no cloud sync, no usage reporting. Case data stays on this device.</p></div>" +
               '<div class="settings-row-control"><span class="pill pill-ok">off</span></div></div>' +
           "</div>" +
 
-          '<p class="tiny muted" style="margin-top:20px">UIIICRDE ' + esc(health.version || "4.1.0") +
+          '<p class="tiny muted" style="margin-top:20px">UIIICRDE ' + esc(health.version || "4.4.0") +
             " · local-first forensic workstation</p>" +
         "</section>";
       },

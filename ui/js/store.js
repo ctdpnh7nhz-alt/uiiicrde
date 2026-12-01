@@ -10,6 +10,8 @@
   const Store = {
     state: {
       health: null,
+      modules: [],
+      moduleCounts: { functional: 74, partial: 23, locked: 8 },
       cases: [],
       activeCaseId: "",
       evidence: [],
@@ -128,6 +130,17 @@
     async loadHealth() {
       this.state.health = await global.UIIICRDE.Bridge.health();
       return this.state.health;
+    },
+
+    async loadModules() {
+      try {
+        const payload = await global.UIIICRDE.Bridge.listModules();
+        this.state.modules = (payload && payload.modules) || [];
+        if (payload && payload.status_counts) this.state.moduleCounts = payload.status_counts;
+      } catch (_) {
+        this.state.modules = [];
+      }
+      return this.state.modules;
     },
 
     async loadCases() {

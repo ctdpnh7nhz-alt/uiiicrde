@@ -64,7 +64,7 @@ jobs:
       - name: Upload binaries
         uses: actions/upload-artifact@v4
         with:
-          name: UIIICRDE-v4.1.0-windows-x64
+          name: UIIICRDE-v4.4.0-windows-x64
           path: |
             build/windows-release/UIIICRDE_v4.exe
             build/windows-release/uiiicrde_cli.exe

@@ -119,6 +119,7 @@ ForensicDatabase::ForensicDatabase(std::filesystem::path db_path) : db_path_(std
     return;
   }
   sqlite3_busy_timeout(db_, 5000);
+  migrate();
 }
 
 ForensicDatabase::~ForensicDatabase() {

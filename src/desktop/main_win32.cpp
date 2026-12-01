@@ -1,4 +1,4 @@
-// UIIICRDE v4.1 — native Win32 + WebView2 desktop shell (UIIICRDE_v4.exe).
+// UIIICRDE v4.4.0 — native Win32 + WebView2 desktop shell (UIIICRDE_v4.exe).
 #include <windows.h>
 #include <commctrl.h>
 #include <dwmapi.h>
@@ -23,7 +23,7 @@ namespace {
 using namespace uiiicrde;
 
 constexpr wchar_t kWindowClass[] = L"UIIICRDE_MainWindow";
-constexpr wchar_t kWindowTitle[] = L"UIIICRDE v4.1 — Forensic Workstation";
+constexpr wchar_t kWindowTitle[] = L"UIIICRDE v4.4.0 — Forensic Workstation";
 
 struct EngineContext {
   std::unique_ptr<ForensicDatabase> database;
@@ -95,7 +95,7 @@ void AttachWebView(HWND window) {
   std::wstring error;
   const std::wstring user_data = paths::storage_root().wstring() + L"\\webview2";
   if (!g_engine.webview->Initialize(window, ResolveUiDirectory(), user_data, token, &error)) {
-    MessageBoxW(window, error.c_str(), L"UIIICRDE v4.1", MB_ICONERROR | MB_OK);
+    MessageBoxW(window, error.c_str(), L"UIIICRDE v4.4.0", MB_ICONERROR | MB_OK);
   }
 }
 
@@ -150,7 +150,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command) {
   window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
   window_class.hbrBackground = CreateSolidBrush(RGB(10, 12, 16));
   window_class.lpszClassName = kWindowClass;
-  window_class.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+  window_class.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
   window_class.hIconSm = window_class.hIcon;
   if (!RegisterClassExW(&window_class)) return 1;
 

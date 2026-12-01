@@ -167,7 +167,8 @@ if(WIN32 AND UIIICRDE_BUILD_DESKTOP)
   add_executable(UIIICRDE_v4 WIN32
     src/desktop/main_win32.cpp
     src/desktop/webview_host.cpp
-    src/desktop/ipc_bridge.cpp)
+    src/desktop/ipc_bridge.cpp
+    src/desktop/uiiicrde.rc)
   target_link_libraries(UIIICRDE_v4 PRIVATE uiiicrde_core)
   target_link_libraries(UIIICRDE_v4 PRIVATE dcomp dwmapi comctl32 ole32 shell32 user32 gdi32)
   target_include_directories(UIIICRDE_v4 PRIVATE src/desktop)
