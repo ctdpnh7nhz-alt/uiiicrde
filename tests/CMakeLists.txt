@@ -21,6 +21,7 @@ set(UIIICRDE_TEST_SOURCES
   test_image_codec.cpp
   test_deep_evidence.cpp
   test_v43.cpp
+  test_v44.cpp
   test_orchestrator_isolation.cpp)
 
 add_executable(uiiicrde_tests ${UIIICRDE_TEST_SOURCES} test_main.cpp)

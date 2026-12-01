@@ -13,14 +13,14 @@ namespace uiiicrde {
 namespace {
 
 const std::map<std::string, std::size_t> kExpectedDisciplines = {
-    {"GEOINT", 16}, {"MASINT", 14}, {"SOCMINT", 13}, {"FININT", 11},
-    {"CYBINT", 16}, {"HARDINT", 7}, {"LEGAL", 3}};
+    {"GEOINT", 20}, {"MASINT", 14}, {"SOCMINT", 15}, {"FININT", 13},
+    {"CYBINT", 28}, {"HARDINT", 8}, {"LEGAL", 7}};
 
 TEST(ModulesRegistry, RegistersEveryModuleExactlyOnce) {
   const ModuleRegistry registry = ModuleRegistry::create_default();
-  EXPECT_EQ(registry.size(), 80u);
+  EXPECT_EQ(registry.size(), 105u);
   const auto descriptors = registry.list_all();
-  ASSERT_EQ(descriptors.size(), 80u);
+  ASSERT_EQ(descriptors.size(), 105u);
 
   std::set<int> ids;
   std::set<std::string> names;
@@ -31,9 +31,9 @@ TEST(ModulesRegistry, RegistersEveryModuleExactlyOnce) {
     EXPECT_FALSE(descriptor.summary.empty());
     EXPECT_FALSE(descriptor.algorithm.empty());
     EXPECT_GE(descriptor.id, 1);
-    EXPECT_LE(descriptor.id, 80);
+    EXPECT_LE(descriptor.id, 105);
   }
-  for (int id = 1; id <= 80; ++id) {
+  for (int id = 1; id <= 105; ++id) {
     EXPECT_TRUE(ids.count(id) == 1) << "missing module " << id;
     EXPECT_TRUE(registry.has(id)) << "registry lookup failed for " << id;
   }
@@ -43,12 +43,12 @@ TEST(ModulesRegistry, StatusCountsMatchTheSpecification) {
   const ModuleRegistry registry = ModuleRegistry::create_default();
   const auto counts = registry.status_counts();
   ASSERT_EQ(counts.size(), 3u);
-  EXPECT_EQ(counts.at(ModuleStatus::Functional), 52u);
+  EXPECT_EQ(counts.at(ModuleStatus::Functional), 74u);
   EXPECT_EQ(counts.at(ModuleStatus::Partial), 23u);
-  EXPECT_EQ(counts.at(ModuleStatus::LockedHttp423), 5u);
+  EXPECT_EQ(counts.at(ModuleStatus::LockedHttp423), 8u);
   EXPECT_EQ(counts.at(ModuleStatus::Functional) + counts.at(ModuleStatus::Partial) +
                 counts.at(ModuleStatus::LockedHttp423),
-            80u);
+            105u);
 }
 
 TEST(ModulesRegistry, CategoryDistributionMatchesTheCatalogue) {
@@ -64,7 +64,7 @@ TEST(ModulesRegistry, CategoryDistributionMatchesTheCatalogue) {
       EXPECT_EQ(descriptor.category, *category);
     }
   }
-  EXPECT_EQ(total, 80u);
+  EXPECT_EQ(total, 105u);
 }
 
 TEST(ModulesRegistry, V43ModulesAreRegistered) {

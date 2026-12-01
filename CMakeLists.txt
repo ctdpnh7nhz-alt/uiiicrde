@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.25)
 
 project(UIIICRDE
-  VERSION 4.3.0
-  DESCRIPTION "UIIICRDE v4.3 local-first forensic OSINT/GEOINT/MASINT workstation"
+  VERSION 4.4.0
+  DESCRIPTION "UIIICRDE v4.4 Obsidian Labs local-first 105-module forensic intelligence workstation"
   LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -23,15 +23,34 @@ if(MSVC)
   add_compile_options($<$<CONFIG:Release>:/O2> $<$<CONFIG:Release>:/GL>)
 else()
   add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "13")
+    add_compile_options(-Wno-restrict)
+  endif()
 endif()
 
 find_package(Threads REQUIRED)
 
 # ---- SQLite 3 (vendored amalgamation by default, hermetic on every platform) --
-if(UIIICRDE_USE_SYSTEM_SQLITE)
-  find_package(SQLite3 REQUIRED)
-  add_library(uiiicrde_sqlite INTERFACE)
-  target_link_libraries(uiiicrde_sqlite INTERFACE SQLite::SQLite3)
+if(UIIICRDE_USE_SYSTEM_SQLITE OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite3/sqlite3.c")
+  find_package(SQLite3 QUIET)
+  if(SQLite3_FOUND)
+    add_library(uiiicrde_sqlite INTERFACE)
+    target_link_libraries(uiiicrde_sqlite INTERFACE SQLite::SQLite3)
+  else()
+    include(FetchContent)
+    FetchContent_Declare(sqlite3_amalgamation
+      URL https://www.sqlite.org/2024/sqlite-amalgamation-3470200.zip
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_MakeAvailable(sqlite3_amalgamation)
+    add_library(uiiicrde_sqlite STATIC ${sqlite3_amalgamation_SOURCE_DIR}/sqlite3.c)
+    target_include_directories(uiiicrde_sqlite PUBLIC ${sqlite3_amalgamation_SOURCE_DIR})
+    target_compile_definitions(uiiicrde_sqlite PUBLIC SQLITE_THREADSAFE=1 SQLITE_ENABLE_FTS5 SQLITE_DQS=0 SQLITE_DEFAULT_FOREIGN_KEYS=1)
+    if(MSVC)
+      target_compile_options(uiiicrde_sqlite PRIVATE /w)
+    else()
+      target_compile_options(uiiicrde_sqlite PRIVATE -w)
+    endif()
+  endif()
 else()
   add_library(uiiicrde_sqlite STATIC third_party/sqlite3/sqlite3.c)
   target_include_directories(uiiicrde_sqlite PUBLIC third_party/sqlite3)
@@ -90,6 +109,8 @@ add_library(uiiicrde_core STATIC
   src/modules/geo_name.cpp
   src/modules/data_seal.cpp
   src/modules/stego.cpp
+  src/modules/aegis_interchange.cpp
+  src/modules/aegis_forensics.cpp
   src/providers/provider_catalog.cpp
   src/tools/tool_bridge.cpp
   src/sandbox/case_sandbox.cpp

@@ -176,7 +176,7 @@ int count_pages(const std::string& data) {
 }
 
 std::optional<std::string> dictionary_string(const std::string& data, std::string_view key) {
-  const std::string needle = "/" + std::string(key);
+  const std::string needle = ([](std::string_view k){ std::string s; s.reserve(k.size() + 1); s.push_back('/'); s.append(k); return s; }(key));
   std::size_t index = data.find(needle);
   while (index != std::string::npos) {
     std::size_t cursor = index + needle.size();

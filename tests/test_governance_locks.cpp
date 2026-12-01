@@ -60,16 +60,16 @@ class GovernanceLockTest : public ::testing::Test {
   std::unique_ptr<ApiRouter> router_;
 };
 
-TEST_F(GovernanceLockTest, LockedSetIsExactlyTheFiveRestrictedModules) {
-  const std::vector<int> expected{17, 22, 35, 43, 46};
+TEST_F(GovernanceLockTest, LockedSetIsExactlyTheEightRestrictedModules) {
+  const std::vector<int> expected{17, 22, 35, 43, 46, 101, 102, 103};
   const auto& locked = GovernanceEnforcer::locked_module_ids();
   ASSERT_EQ(locked.size(), expected.size());
   for (std::size_t index = 0; index < expected.size(); ++index) {
     EXPECT_EQ(locked[index], expected[index]);
     EXPECT_TRUE(GovernanceEnforcer::is_locked(expected[index]));
   }
-  EXPECT_EQ(GovernanceEnforcer::locked_count(), 5u);
-  for (int id = 1; id <= 55; ++id) {
+  EXPECT_EQ(GovernanceEnforcer::locked_count(), 8u);
+  for (int id = 1; id <= 105; ++id) {
     const bool should_be_locked = std::find(expected.begin(), expected.end(), id) != expected.end();
     EXPECT_EQ(GovernanceEnforcer::is_locked(id), should_be_locked) << "module " << id;
   }

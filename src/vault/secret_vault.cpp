@@ -81,7 +81,8 @@ std::vector<Entry> decode_entries(const std::vector<std::uint8_t>& bytes) {
 
 std::vector<std::uint8_t> encode_entries(const std::vector<Entry>& entries) {
   std::vector<std::uint8_t> out;
-  out.insert(out.end(), kVaultMagic, kVaultMagic + 8);
+  out.reserve(64);
+  for (std::size_t i = 0; i < 8; ++i) out.push_back(static_cast<std::uint8_t>(kVaultMagic[i]));
   put_u32(out, kVaultVersion);
   for (const Entry& entry : entries) {
     put_u32(out, static_cast<std::uint32_t>(entry.name.size()));

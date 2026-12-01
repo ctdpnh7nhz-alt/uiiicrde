@@ -100,6 +100,8 @@ void register_artifact_modules(class ModuleRegistry& registry);
 void register_geo_name_modules(class ModuleRegistry& registry);
 void register_data_seal_modules(class ModuleRegistry& registry);
 void register_stego_modules(class ModuleRegistry& registry);
+void register_aegis_interchange_modules(class ModuleRegistry& registry);
+void register_aegis_forensics_modules(class ModuleRegistry& registry);
 void register_all_modules(class ModuleRegistry& registry);
 
 }  // namespace uiiicrde

@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.4.0 — Obsidian Labs] - 2026-11-30
+
+### Added (25 New Native C++20 Modules: 80 -> 105 Total)
+- **Forensic Interchange & Validation (`81`–`84`)**: `CaseUcoExporter` (CASE 1.0 / UCO JSON-LD), `Stix2BundleEmitter` (OASIS STIX 2.1), `NistCfttValidator` (FIPS 180-4 / FIPS 202 / Tor v3 known-answer tests), `SbomAttestor` (CycloneDX 1.5 SBOM).
+- **Deep Media, Document & Archive Forensics (`85`–`90`)**: `C2paProvenanceReader`, `ProgressiveJpegScan` (SOF0/SOF2 + DQT), `WarcHarForensics`, `PdfStructureAudit`, `MboxBulkTriage`, `QrPayloadDecoder`.
+- **Network, Binary & Artifact Forensics (`91`–`100`, `104`, `105`)**: `PcapFlowTriage`, `ApkManifestAudit`, `LnkShortcutCarver`, `PeImportTriage`, `TlsJa3Fingerprint`, `TorRelayMatcher`, `PgpKeyFingerprinter`, `AisAdsbTrackAudit`, `SanctionsEntityScreen`, `UrlRedirectUnshortener`, `CryptoSeedAudit`, `TimelineFusionEngine`.
+- **Agency-Licensed Dark-Web Modules (`101`–`103`, HTTP 423 Hard-Locked)**: `DarkNetCrawler`, `TorHiddenServiceProbe`, `LeakCorpusCorrelator`.
+- **Fixed**: `.gitignore` no longer ignores `src/storage/` and `include/uiiicrde/storage/`; GCC 12 `-Werror` clean build; automatic SQLite3 resolution in `CMakeLists.txt`.
+- **UI**: Refreshed `ui/css/tokens.css` to crisp emerald + obsidian palette.
+
+---
+
 All notable changes are recorded here. The format follows Keep a Changelog and the project uses semantic
 versioning for the engine and dossier schema (`verumseal/1`).
 

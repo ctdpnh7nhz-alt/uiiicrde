@@ -19,7 +19,7 @@ struct Authorization {
 
 class GovernanceEnforcer {
  public:
-  static const std::array<int, 5>& locked_module_ids();
+  static const std::array<int, 8>& locked_module_ids();
   static bool is_locked(int module_id) noexcept;
   static std::size_t locked_count() noexcept;
 

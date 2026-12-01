@@ -30,7 +30,9 @@ compile_commands.json
 *.VC.opendb
 
 # Local runtime state — never commit case data or secrets
-storage/
+/storage/
+!src/storage/
+!include/uiiicrde/storage/
 *.db
 *.db-wal
 *.db-shm

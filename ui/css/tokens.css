@@ -40,12 +40,12 @@
   --text-2: #a9b3c1;        /* 8.7:1 */
   --text-3: #78828f;        /* 4.6:1 */
 
-  /* Accent: cool slate blue, used sparingly */
-  --accent: #a8c6e4;
-  --accent-strong: #c4daf0;
-  --accent-ink: #08111a;
-  --accent-soft: rgba(168, 198, 228, 0.12);
-  --accent-line: rgba(168, 198, 228, 0.28);
+  /* Accent: crisp energetic emerald + obsidian instrument contrast */
+  --accent: #34d399;
+  --accent-strong: #6ee7b7;
+  --accent-ink: #04150e;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-line: rgba(52, 211, 153, 0.34);
 
   /* Provenance tiers */
   --tier-direct: #8acdb6;

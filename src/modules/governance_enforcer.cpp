@@ -20,16 +20,17 @@ GovernanceEnforcer::WarrantVerifier& verifier_slot() {
 
 }  // namespace
 
-const std::array<int, 5>& GovernanceEnforcer::locked_module_ids() {
-  // KeystrokeAcoustics, SilentProbe, MixerDeanonymizer, CanaryDeployer, VPNLeaker.
-  static const std::array<int, 5> kLocked = {17, 22, 35, 43, 46};
+const std::array<int, 8>& GovernanceEnforcer::locked_module_ids() {
+  // Core locks: 17 KeystrokeAcoustics, 22 SilentProbe, 35 MixerDeanonymizer, 43 CanaryDeployer, 46 VPNLeaker.
+  // Agency-only dark-web locks: 101 DarkNetCrawler, 102 TorHiddenServiceProbe, 103 LeakCorpusCorrelator.
+  static const std::array<int, 8> kLocked = {17, 22, 35, 43, 46, 101, 102, 103};
   return kLocked;
 }
 
 bool GovernanceEnforcer::is_locked(int module_id) noexcept {
   // Compile-time constant; not configurable at runtime by design.
   return module_id == 17 || module_id == 22 || module_id == 35 || module_id == 43 ||
-         module_id == 46;
+         module_id == 46 || module_id == 101 || module_id == 102 || module_id == 103;
 }
 
 std::size_t GovernanceEnforcer::locked_count() noexcept { return locked_module_ids().size(); }

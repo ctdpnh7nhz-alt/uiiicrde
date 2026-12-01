@@ -17,8 +17,8 @@ namespace uiiicrde {
 class ForensicDatabase;
 
 inline constexpr char kProductName[] = "UIIICRDE";
-inline constexpr char kProductVersion[] = "4.3.0";
-inline constexpr char kProductCodename[] = "OBSIDIAN";
+inline constexpr char kProductVersion[] = "4.4.0";
+inline constexpr char kProductCodename[] = "OBSIDIAN LABS";
 inline constexpr char kDossierSchemaVersion[] = "verumseal/1";
 
 // Hard ceiling for a single evidence object (128 MiB, 134,217,728 bytes).

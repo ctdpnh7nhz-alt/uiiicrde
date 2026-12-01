@@ -250,6 +250,8 @@ void register_all_modules(ModuleRegistry& registry) {
   register_geo_name_modules(registry);
   register_data_seal_modules(registry);
   register_stego_modules(registry);
+  register_aegis_interchange_modules(registry);
+  register_aegis_forensics_modules(registry);
 }
 
 }  // namespace uiiicrde

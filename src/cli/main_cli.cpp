@@ -26,8 +26,8 @@ using namespace uiiicrde;
 
 void print_usage() {
   std::cout
-      << "UIIICRDE v4.3 - local-first forensic workstation CLI\n\n"
-      << "  --self-check-governance       verify 80 modules, status counts and HTTP 423 locks\n"
+      << "UIIICRDE v4.4.0 (Obsidian Labs) - local-first forensic workstation CLI\n\n"
+      << "  --self-check-governance       verify 105 modules, status counts and HTTP 423 locks\n"
       << "  --list-modules                print the module catalogue as JSON\n"
       << "  --serve [--port N] [--bind A]  start the authenticated loopback API and UI\n"
       << "  --create-case TITLE           create a case and print its id\n"
@@ -55,26 +55,26 @@ int self_check_governance() {
   const auto descriptors = engine.registry.list_all();
   const auto counts = engine.registry.status_counts();
   int failures = 0;
-  if (descriptors.size() != 80) {
-    std::cerr << "FAIL: registry has " << descriptors.size() << " modules, expected 80\n";
+  if (descriptors.size() != 105) {
+    std::cerr << "FAIL: registry has " << descriptors.size() << " modules, expected 105\n";
     ++failures;
   }
-  for (int id = 1; id <= 80; ++id) {
+  for (int id = 1; id <= 105; ++id) {
     if (!engine.registry.has(id)) {
       std::cerr << "FAIL: module " << id << " missing\n";
       ++failures;
     }
   }
-  if (counts.at(ModuleStatus::Functional) != 52) {
-    std::cerr << "FAIL: FUNCTIONAL count " << counts.at(ModuleStatus::Functional) << " != 52\n";
+  if (counts.at(ModuleStatus::Functional) != 74) {
+    std::cerr << "FAIL: FUNCTIONAL count " << counts.at(ModuleStatus::Functional) << " != 74\n";
     ++failures;
   }
   if (counts.at(ModuleStatus::Partial) != 23) {
-    std::cerr << "FAIL: PARTIAL count " << counts.at(ModuleStatus::Partial) << " != 22\n";
+    std::cerr << "FAIL: PARTIAL count " << counts.at(ModuleStatus::Partial) << " != 23\n";
     ++failures;
   }
-  if (counts.at(ModuleStatus::LockedHttp423) != 5) {
-    std::cerr << "FAIL: LOCKED count " << counts.at(ModuleStatus::LockedHttp423) << " != 5\n";
+  if (counts.at(ModuleStatus::LockedHttp423) != 8) {
+    std::cerr << "FAIL: LOCKED count " << counts.at(ModuleStatus::LockedHttp423) << " != 8\n";
     ++failures;
   }
   ExecutionPolicy policy;
