@@ -27,11 +27,11 @@ All responses set `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. 
 {
   "success": true,
   "product": "UIIICRDE",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "codename": "OBSIDIAN",
   "uptime_ms": 1204,
   "hardware_threads": 32,
-  "modules_registered": 80,
+  "modules_registered": 105,
   "locked_modules": [17, 22, 35, 43, 46],
   "local_only": true,
   "storage_root": "/home/analyst/.local/share/uiiicrde/storage",

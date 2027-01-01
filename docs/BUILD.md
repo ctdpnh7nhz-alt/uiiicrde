@@ -60,14 +60,14 @@ ctest --test-dir build/linux-cli --output-on-failure
 ./build/linux-cli/uiiicrde_cli --self-check-governance
 ```
 
-The desktop target is Windows-only; everything else is identical, including all 80 modules, the storage
+The desktop target is Windows-only; everything else is identical, including all 105 legacy modules, the storage
 schema, the vault (ChaCha20 + HMAC instead of DPAPI), the sandbox and the API.
 
 ## Build options
 
 | Option | Default | Effect |
 |--------|---------|--------|
-| `UIIICRDE_BUILD_TESTS` | `ON` | Build the ten GoogleTest suites |
+| `UIIICRDE_BUILD_TESTS` | `ON` | Build the eleven GoogleTest suites |
 | `UIIICRDE_BUILD_CLI` | `ON` | Build `uiiicrde_cli` |
 | `UIIICRDE_BUILD_DESKTOP` | `ON` (Windows) | Build `UIIICRDE_v4.exe` |
 | `UIIICRDE_USE_SYSTEM_SQLITE` | `OFF` | Link a system/vcpkg SQLite instead of the amalgamation |
@@ -89,10 +89,18 @@ carries the full warning set.
 
 Both workflows fail on compiler warnings, test failures and a missing HTTP 423 lock.
 
+CI gates contributors must reproduce locally:
+
+- Fatal warnings: MSVC `/W4 /WX`; GCC/Clang `-Wall -Wextra -Wpedantic -Werror` (GCC below 13 also uses `-Wno-restrict` where configured).
+- Forbidden stub markers in `src`, `include`, and `ui`: `grep -RnE '\bTODO\b|\bFIXME\b|not implemented' src include ui` must return nothing.
+- Both CTest entries must pass: `uiiicrde_tests` and `uiiicrde_governance_self_check`.
+- The CLI governance self-check must pass before artifacts are uploaded.
+- Windows uploads the desktop/CLI binaries and UI tree; Linux uploads a versioned source archive derived from `CMakeLists.txt`.
+
 ## Packaging
 
 ```bash
-./scripts/package_release.sh          # builds, tests, writes dist/UIIICRDE-v4.3.0-source.zip + SHA256SUMS.txt
+./scripts/package_release.sh          # builds, tests, writes dist/UIIICRDE-v4.4.0-source.zip + SHA256SUMS.txt
 ```
 
 The source archive excludes build output, VCS metadata, local storage and secrets. `SHA256SUMS.txt` covers

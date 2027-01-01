@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "uiiicrde-v4",
-  "version-string": "4.3.0",
-  "description": "UIIICRDE v4.3 local-first forensic OSINT/GEOINT/MASINT workstation (Obsidian Labs / AR-0427)",
-  "homepage": "https://github.com/moha20299ea-blip/uiiicrde-v4-cpp",
+  "version-string": "4.4.0",
+  "description": "UIIICRDE v4.4 legacy public prototype by Abliterated Labs",
+  "homepage": "https://github.com/ctdpnh7nhz-alt/uiiicrde",
   "license": "SEE LICENSE IN LICENSE",
   "builtin-baseline": "ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0",
   "dependencies": [

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UIIICRDE v4.3 — one-command Linux install.
+# UIIICRDE v4.4 — one-command Linux install.
 # Usage: ./install.sh            (builds and installs for the current user)
 #        PREFIX=/usr/local sudo ./install.sh
 set -euo pipefail
@@ -20,7 +20,7 @@ for tool in cmake ninja g++ gcc; do
   command -v "$tool" >/dev/null 2>&1 || die "$tool is required (apt install build-essential cmake ninja-build)"
 done
 
-say "Building UIIICRDE v4.3 (Release)"
+say "Building UIIICRDE v4.4 (Release)"
 cmake -S "$ROOT" -B "$BUILD" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DUIIICRDE_BUILD_DESKTOP=OFF \
@@ -42,7 +42,7 @@ if [ -d "$HOME/.local/share/applications" ] || mkdir -p "$HOME/.local/share/appl
   cat > "$HOME/.local/share/applications/uiiicrde.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=UIIICRDE v4.3
+Name=UIIICRDE v4.4
 Comment=Local-first forensic workstation (AR-0427)
 Exec=$BIN_DIR/uiiicrde --serve --port 8787
 Terminal=true

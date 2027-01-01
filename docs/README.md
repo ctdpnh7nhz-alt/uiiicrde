@@ -5,7 +5,7 @@ Read in this order the first time; jump straight to the table afterwards.
 1. [CAPABILITIES](CAPABILITIES.md) — what the workstation does, in plain words, including what it refuses.
 2. [COVERAGE](COVERAGE.md) — the public OSINT collections mapped section by section: built, provider, refused, or left on the web.
 3. [PROVIDERS](PROVIDERS.md) — every outside source with its key name and cost (generated from the code).
-4. [MODULES](MODULES.md) — all 80 modules and the algorithm behind each one.
+4. [MODULES](MODULES.md) — all 105 legacy modules and the algorithm behind each one.
 
 | Page | Audience | Generated? |
 |---|---|---|

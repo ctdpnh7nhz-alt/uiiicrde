@@ -1,6 +1,6 @@
 # Intelligence catalogue
 
-80 modules, seven disciplines. `FUNCTIONAL` modules perform their full local analysis. `PARTIAL` modules
+105 legacy modules across the original disciplines and later expansion groups. `FUNCTIONAL` modules perform their full local analysis. `PARTIAL` modules
 perform the documented deterministic analysis locally and honestly report the missing corpus/model instead of
 fabricating output. `LOCKED` modules can never execute.
 
@@ -163,3 +163,16 @@ and it uses the single provider this project supports: Venice.
 | 80 | StegoTriage | CYBINT | FUNCTIONAL | DIRECT + HYPOTHESIS | Per-channel LSB chi-square pair test (127 df), end-marker trailer hash, JPEG COM/APPn segment scan, PNG tEXt/iTXt/zTXt chunk scan |
 
 Every one of these is local and deterministic except 72. None of them resolves a person.
+
+
+## Legacy expansion modules — 81–105
+
+Added in the 4.4 legacy prototype. This public index records the module names and groups for
+history and transparency; it does not describe the current private UIIICRDE core.
+
+| Range | Group | Modules |
+| --- | --- | --- |
+| 81–84 | Forensic interchange and validation | CaseUcoExporter, Stix2BundleEmitter, NistCfttValidator, SbomAttestor |
+| 85–90 | Deep media, document, and archive forensics | C2paProvenanceReader, ProgressiveJpegScan, WarcHarForensics, PdfStructureAudit, MboxBulkTriage, QrPayloadDecoder |
+| 91–100, 104–105 | Network, binary, and artifact forensics | PcapFlowTriage, ApkManifestAudit, LnkShortcutCarver, PeImportTriage, TlsJa3Fingerprint, TorRelayMatcher, PgpKeyFingerprinter, AisAdsbTrackAudit, SanctionsEntityScreen, UrlRedirectUnshortener, CryptoSeedAudit, TimelineFusionEngine |
+| 101–103 | Agency-licensed dark-web modules | DarkNetCrawler, TorHiddenServiceProbe, LeakCorpusCorrelator — hard-locked in the legacy prototype |

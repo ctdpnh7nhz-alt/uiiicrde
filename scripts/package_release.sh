@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# UIIICRDE v4.3 — build, test and package a reproducible source release on Linux/macOS.
+# UIIICRDE v4.4 — build, test and package a reproducible source release on Linux/macOS.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 VERSION="$(grep -m1 -E '^[[:space:]]+VERSION[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt | awk '{print $2}')"
-VERSION="${VERSION:-4.3.0}"
+VERSION="${VERSION:-4.4.0}"
 DIST="$ROOT/dist"
 BUILD="$ROOT/build/linux-cli"
 STAGE="$DIST/UIIICRDE-v${VERSION}"
