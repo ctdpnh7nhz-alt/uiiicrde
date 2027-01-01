@@ -107,7 +107,7 @@ jobs:
           files: dist/*
           generate_release_notes: true
           body: |
-            UIIICRDE v4.1 — local-first forensic workstation.
+            UIIICRDE ${{ github.ref_name }} — lawful forensic intelligence by Abliterated Labs.
 
             **Install (Windows):** download `windows-x64.zip`, extract, run `install.ps1` or `UIIICRDE_v4.exe`.
             **Install (Linux):** download `linux-x64.tar.gz`, extract, run `./install.sh`.
