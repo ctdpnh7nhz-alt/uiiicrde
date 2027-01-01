@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload source archive
         if: matrix.compiler == 'GCC 13'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: UIIICRDE-v${{ steps.version.outputs.version }}-source
           path: dist/UIIICRDE-v${{ steps.version.outputs.version }}-source.zip

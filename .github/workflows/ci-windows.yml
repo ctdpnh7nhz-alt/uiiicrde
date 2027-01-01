@@ -70,7 +70,7 @@ jobs:
           if ($hits) { $hits | ForEach-Object { Write-Error $_ }; exit 1 }
 
       - name: Upload binaries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: UIIICRDE-v${{ steps.version.outputs.version }}-windows-x64
           path: |
