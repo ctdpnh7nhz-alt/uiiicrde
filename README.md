@@ -77,6 +77,7 @@ Public here:
 - Public design and status information
 - Safe public materials explicitly marked for release
 - Contribution, security, roadmap, and changelog documents
+- The earlier public C++ prototype, kept for project history and engineering transparency. It is not the current private core and should not be treated as the present product architecture
 
 Not public:
 
