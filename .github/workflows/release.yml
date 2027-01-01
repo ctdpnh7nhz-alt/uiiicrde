@@ -13,7 +13,7 @@ jobs:
     name: Linux x64 artefact
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Toolchain
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
       - name: Build
@@ -49,7 +49,7 @@ jobs:
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: vcpkg
         shell: pwsh
         run: |
